@@ -1,8 +1,11 @@
 import os
 import re
+import csv
 import json
 from collections import Counter
 
+SRC = r'C:\Users\ooichins\.gemini\antigravity\brain\ab1e05d1-05a6-450e-94f3-30e0d40d2c05\scratch\sources'
+CSV_PATH = os.path.join(SRC, 'youtube-playlist-links-PL4KyGGft3BUdtWhJBLBCiX4Yn-z5iYs4A-2026-12-26.csv')
 DATA_JSON = r'C:\Users\ooichins\.gemini\antigravity\brain\ab1e05d1-05a6-450e-94f3-30e0d40d2c05\scratch\dharma_data.json'
 OUT_DIR = r'C:\Users\ooichins\.gemini\antigravity\brain\ab1e05d1-05a6-450e-94f3-30e0d40d2c05\scratch\dist'
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -10,6 +13,71 @@ OUT_HTML = os.path.join(OUT_DIR, 'index.html')
 
 with open(DATA_JSON, 'r', encoding='utf-8') as f:
     data = json.load(f)
+
+# Map videoId -> list of linked talkIds
+vid_to_talks = {}
+for t in data['talks']:
+    for v in (t.get('videos') or []):
+        vid_to_talks.setdefault(v['videoId'], []).append(t['id'])
+
+# Load ALL 873 valid videos from CSV with normalized date, year, and used status
+all_videos = []
+seen_vids = set()
+with open(CSV_PATH, 'r', encoding='utf-8-sig') as f:
+    for row in csv.DictReader(f):
+        title = (row.get('title') or '').strip()
+        if not title or title in ('Private video', 'Deleted video'):
+            continue
+        url = (row.get('videoUrl') or '').strip()
+        m_vid = re.search(r'[?&]v=([A-Za-z0-9_-]{11})', url)
+        vid = m_vid.group(1) if m_vid else (row.get('videoId') or '').lstrip("'").strip()
+        if not vid or vid in seen_vids:
+            continue
+        seen_vids.add(vid)
+
+        # Extract date from title or fallback to publishedAt
+        date_str = None
+        m_d = re.search(r'(20[12]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])', title)
+        if m_d:
+            date_str = f"{m_d.group(1)}-{m_d.group(2)}-{m_d.group(3)}"
+        else:
+            m_d6 = re.search(r'(?<!\d)(2[0-6])(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)', title)
+            if m_d6:
+                date_str = f"20{m_d6.group(1)}-{m_d6.group(2)}-{m_d6.group(3)}"
+            else:
+                m_d2 = re.search(r'(\d{1,2})/(\d{1,2})/(20[12]\d)', title)
+                if m_d2:
+                    date_str = f"{m_d2.group(3)}-{int(m_d2.group(2)):02d}-{int(m_d2.group(1)):02d}"
+                else:
+                    m_en = re.search(r'(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(20[12]\d)', title, re.I)
+                    if m_en:
+                        mon_map = {'jan':1,'feb':2,'mar':3,'apr':4,'may':5,'jun':6,'jul':7,'aug':8,'sep':9,'oct':10,'nov':11,'dec':12}
+                        mo = mon_map[m_en.group(2)[:3].lower()]
+                        date_str = f"{m_en.group(3)}-{mo:02d}-{int(m_en.group(1)):02d}"
+
+        pub = (row.get('publishedAt') or '')[:10]
+        final_date = date_str or pub or ''
+        yr = int(final_date[:4]) if len(final_date) >= 4 and final_date[:4].isdigit() else 0
+        linked_ids = vid_to_talks.get(vid, [])
+        all_videos.append({
+            'videoId': vid,
+            'title': title,
+            'url': f'https://www.youtube.com/watch?v={vid}',
+            'date': final_date,
+            'year': yr,
+            'used': len(linked_ids) > 0,
+            'talkId': linked_ids[0] if linked_ids else '',
+        })
+
+# Sort all_videos newest date first
+all_videos.sort(key=lambda v: (v['date'] or '0000-00-00', v['title']), reverse=True)
+data['allVideos'] = all_videos
+data['stats']['totalVideos'] = len(all_videos)
+data['stats']['usedVideos'] = sum(1 for v in all_videos if v['used'])
+data['stats']['unusedVideos'] = sum(1 for v in all_videos if not v['used'])
+
+with open(DATA_JSON, 'w', encoding='utf-8') as f:
+    json.dump(data, f, ensure_ascii=False)
 
 json_str = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
 
@@ -37,8 +105,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --gold-soft: #FBF3DE;
     --yt: #C42020;
     --yt-soft: #FDEAEA;
-    --wa: #1B7A43;
-    --wa-soft: #E8F6EE;
+    --ok: #1D6F42;
+    --ok-soft: #E6F4EC;
     --en-bg: #F3F7FC;
     --en-border: #B9CDE3;
     --en-accent: #225482;
@@ -74,8 +142,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --gold-soft: rgba(232, 192, 102, 0.16);
     --yt: #FF6B6B;
     --yt-soft: rgba(255, 107, 107, 0.16);
-    --wa: #5AD18B;
-    --wa-soft: rgba(90, 209, 139, 0.15);
+    --ok: #5FD392;
+    --ok-soft: rgba(95, 211, 146, 0.15);
     --en-bg: #1A232D;
     --en-border: #344C64;
     --en-accent: #8BC0EE;
@@ -107,11 +175,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .hero-inner { max-width: 980px; margin: 0 auto; }
   .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-mark {
@@ -158,7 +223,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .stat-item strong { color: var(--text); font-weight: 700; }
 
-  /* Calm Sticky Controls */
+  /* Sticky Controls */
   .controls-wrap {
     position: sticky; top: 0; z-index: 30;
     background: color-mix(in srgb, var(--bg) 95%, transparent);
@@ -168,7 +233,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .controls { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
   .search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .search-box { flex: 1 1 260px; position: relative; }
+  .search-box { flex: 1 1 240px; position: relative; }
   .search-box input {
     width: 100%; padding: 11px 40px 11px 42px; min-height: 46px;
     border-radius: 999px; border: 1.5px solid var(--border-strong);
@@ -192,15 +257,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .view-tab {
     border: none; background: transparent; color: var(--text-muted);
-    padding: 8px 15px; min-height: 40px; border-radius: 999px;
-    font-size: 0.92rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s;
+    padding: 8px 14px; min-height: 40px; border-radius: 999px;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s;
+    white-space: nowrap;
   }
   .view-tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
 
   .filter-toggle-btn {
     background: var(--surface); color: var(--text);
     border: 1.5px solid var(--border-strong); border-radius: 999px;
-    padding: 8px 15px; min-height: 44px; font-size: 0.92rem; font-weight: 600;
+    padding: 8px 14px; min-height: 44px; font-size: 0.9rem; font-weight: 600;
     cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
   }
   .filter-toggle-btn.open, .filter-toggle-btn.has-active {
@@ -213,19 +279,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   /* Collapsible Filter Panel */
   .filter-drawer {
-    display: none;
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-    box-shadow: var(--shadow-sm);
-    flex-direction: column;
-    gap: 12px;
+    display: none; background: var(--surface);
+    border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow-sm);
+    flex-direction: column; gap: 12px;
   }
   .filter-drawer.open { display: flex; }
-  .drawer-section-label {
-    font-size: 0.88rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;
-  }
+  .drawer-section-label { font-size: 0.88rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
   .year-pills { display: flex; gap: 7px; flex-wrap: wrap; }
   .pill {
     border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text);
@@ -253,6 +313,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .topic-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .topic-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
+  /* Video Library Sub-Toolbar */
+  .video-toolbar {
+    display: none;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .video-toolbar.show { display: flex; }
+  .vtool-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .vtool-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
   /* Main Container */
   .main { max-width: 980px; margin: 0 auto; padding: 16px 20px 72px; }
 
@@ -266,8 +341,94 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     font-size: 0.92rem; font-weight: 600; text-decoration: underline; font-family: inherit; padding: 4px 2px;
   }
 
+  /* Year Accordion (used in Talks Episodes & Videos By Year) */
+  .year-accordion {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .year-acc-header {
+    width: 100%;
+    background: var(--bg-subtle);
+    border: none;
+    padding: 15px 18px;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+    text-align: left;
+    transition: background 0.15s;
+  }
+  .year-acc-header:hover { background: var(--accent-soft); }
+  .year-acc-title {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .year-acc-counts { font-family: var(--font-sans); font-size: 0.88rem; font-weight: 600; color: var(--text-muted); }
+  .year-acc-arrow { font-size: 1.15rem; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+  .year-acc-body { display: none; border-top: 1.5px solid var(--border); }
+  .year-accordion.open .year-acc-body { display: block; }
+
+  /* Episode list row inside Year Accordion */
+  .episode-row {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .episode-row:last-child { border-bottom: none; }
+  .episode-row:hover { background: var(--surface-hover); }
+  .episode-main { flex: 1 1 260px; }
+  .episode-date-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .episode-title { font-family: var(--font-serif); font-size: 1.06rem; font-weight: 700; color: var(--text); }
+  .episode-sub { font-size: 0.86rem; color: var(--text-muted); margin-top: 2px; }
+  .episode-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Video Library Item Row */
+  .video-row {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface);
+  }
+  .video-row:last-child { border-bottom: none; }
+  .video-row-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+  }
+  .badge-used { background: var(--ok-soft); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); }
+  .badge-unused { background: var(--bg-subtle); color: var(--text-muted); border: 1px solid var(--border); }
+
   /* Quote Cards */
-  .cards-grid { display: flex; flex-direction: column; gap: 16px; }
+  .cards-grid { display: flex; flex-direction: column; gap: 14px; }
   .quote-card {
     background: var(--surface); border: 1.5px solid var(--border);
     border-radius: var(--radius); padding: 20px 22px;
@@ -281,19 +442,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .meta-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .badge {
     display: inline-flex; align-items: center; padding: 4px 11px;
-    border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+    border-radius: 999px; font-size: 0.86rem; font-weight: 600;
   }
   .badge-date { background: var(--bg-subtle); color: var(--text); font-variant-numeric: tabular-nums; }
   .badge-speaker { background: var(--gold-soft); color: var(--gold); }
   .badge-serial { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
 
   .quote-body {
-    font-family: var(--font-serif);
-    font-size: var(--quote-size);
-    line-height: 1.92;
-    color: var(--text);
-    white-space: pre-line;
-    word-break: break-word;
+    font-family: var(--font-serif); font-size: var(--quote-size);
+    line-height: 1.92; color: var(--text); white-space: pre-line; word-break: break-word;
   }
   .quote-body.clamped {
     display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
@@ -305,7 +462,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .expand-btn:hover { background: var(--accent); color: #fff; }
 
-  /* Inline English Translation Box */
   .en-translation {
     margin-top: 14px; padding: 14px 16px;
     background: var(--en-bg); border: 1.5px solid var(--en-border);
@@ -315,8 +471,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .en-trans-header {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 0.82rem; font-weight: 700; color: var(--en-accent);
-    margin-bottom: 6px; letter-spacing: 0.03em;
+    font-size: 0.82rem; font-weight: 700; color: var(--en-accent); margin-bottom: 6px;
   }
 
   mark { background: color-mix(in srgb, var(--gold) 36%, transparent); color: inherit; padding: 0 3px; border-radius: 3px; }
@@ -325,12 +480,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .mini-tag {
     font-size: 0.86rem; font-weight: 500; color: var(--text-muted);
     background: var(--bg-subtle); border: 1px solid var(--border);
-    border-radius: 8px; padding: 4px 11px; cursor: pointer;
-    font-family: inherit; transition: all 0.15s;
+    border-radius: 8px; padding: 4px 11px; cursor: pointer; font-family: inherit; transition: all 0.15s;
   }
   .mini-tag:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
-  /* Elder-friendly large action bar */
   .card-footer {
     margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--border);
     display: flex; flex-direction: column; gap: 10px;
@@ -338,8 +491,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .yt-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .yt-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    background: var(--yt); color: #fff;
-    border: 1.5px solid var(--yt); border-radius: 12px;
+    background: var(--yt); color: #fff; border: 1.5px solid var(--yt); border-radius: 12px;
     padding: 10px 18px; min-height: 46px; font-size: 0.96rem; font-weight: 700;
     cursor: pointer; text-decoration: none; font-family: inherit; transition: all 0.15s;
     box-shadow: var(--shadow-sm);
@@ -347,6 +499,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .yt-btn:hover { filter: brightness(0.92); }
   .yt-btn.part-btn { background: var(--yt-soft); color: var(--yt); }
   .yt-btn.part-btn:hover { background: var(--yt); color: #fff; }
+  .yt-btn.compact { min-height: 40px; padding: 7px 14px; font-size: 0.88rem; }
   .yt-ext {
     display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted);
     font-size: 0.9rem; font-weight: 600; text-decoration: none;
@@ -363,24 +516,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
   }
   .action-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .action-btn.wa-btn { border-color: var(--wa); color: var(--wa); background: var(--wa-soft); }
-  .action-btn.wa-btn:hover { background: var(--wa); color: #fff; }
+  .action-btn.compact { min-height: 40px; padding: 7px 13px; font-size: 0.88rem; }
   .action-btn.speak-btn.speaking { background: var(--gold); color: #fff; border-color: var(--gold); }
   .action-btn.translate-btn { border-color: var(--en-border); color: var(--en-accent); background: var(--en-bg); }
   .action-btn.translate-btn:hover, .action-btn.translate-btn.active { background: var(--en-accent); color: #fff; border-color: var(--en-accent); }
 
-  /* Talk Directory Card */
-  .talk-card {
-    background: var(--surface); border: 1.5px solid var(--border);
-    border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); transition: all 0.15s;
-  }
-  .talk-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
-  .talk-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .talk-title { font-family: var(--font-serif); font-size: 1.18rem; font-weight: 700; margin: 6px 0 4px; cursor: pointer; color: var(--text); }
-  .talk-title:hover { color: var(--accent); }
-  .talk-title-en { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 6px; }
-
-  /* Load More */
   .load-more-wrap { text-align: center; margin-top: 24px; }
   .load-more-btn {
     background: var(--accent); color: #fff; border: none;
@@ -392,8 +532,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   .empty-state {
     text-align: center; padding: 48px 20px; color: var(--text-muted);
-    background: var(--surface); border: 1.5px dashed var(--border-strong); border-radius: var(--radius);
-    font-size: 1rem;
+    background: var(--surface); border: 1.5px dashed var(--border-strong); border-radius: var(--radius); font-size: 1rem;
   }
 
   /* Modal with clear Back button */
@@ -410,8 +549,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .modal-header {
     padding: 12px 18px; border-bottom: 1.5px solid var(--border);
-    display: flex; align-items: center; gap: 12px;
-    background: var(--bg-subtle);
+    display: flex; align-items: center; gap: 12px; background: var(--bg-subtle);
   }
   .modal-back-btn {
     background: var(--surface); border: 1.5px solid var(--border-strong); color: var(--text);
@@ -423,10 +561,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .modal-title { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 700; margin: 0; line-height: 1.35; }
   .modal-body { padding: 18px 20px; overflow-y: auto; }
 
-  .video-container {
-    position: relative; width: 100%; aspect-ratio: 16 / 9;
-    background: #000; border-radius: 10px; overflow: hidden;
-  }
+  .video-container { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
   .video-container iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .video-parts { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .video-note { font-size: 0.86rem; color: var(--text-muted); margin-top: 8px; }
@@ -442,9 +577,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     font-size: 0.9rem; font-weight: 700; color: var(--accent); margin-bottom: 8px;
   }
-  .modal-footer-back {
-    margin-top: 20px; padding-top: 14px; border-top: 1.5px solid var(--border); text-align: center;
-  }
+  .modal-footer-back { margin-top: 20px; padding-top: 14px; border-top: 1.5px solid var(--border); text-align: center; }
 
   .back-top-btn {
     position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -478,18 +611,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .controls { gap: 8px; }
     .search-box { flex: 1 1 100%; }
     .search-box input { font-size: 16px; min-height: 44px; padding: 10px 38px 10px 38px; }
-    .view-tabs { flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
-    .view-tab { text-align: center; padding: 8px 6px; font-size: 0.88rem; }
-    .filter-toggle-btn { padding: 8px 12px; font-size: 0.88rem; }
+    .view-tabs { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; }
+    .view-tab { text-align: center; padding: 8px 4px; font-size: 0.84rem; }
+    .filter-toggle-btn { width: 100%; justify-content: center; padding: 8px 12px; font-size: 0.88rem; }
 
-    .year-pills {
-      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
-      scrollbar-width: none; padding-bottom: 2px;
-    }
+    .year-pills { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
     .year-pills::-webkit-scrollbar { display: none; }
 
     .main { padding: 12px 12px 64px; }
-    .quote-card, .talk-card { padding: 16px 14px; border-radius: 14px; }
+    .quote-card { padding: 16px 14px; border-radius: 14px; }
+    .episode-row, .video-row, .video-row-card { padding: 13px 13px; }
     .yt-btn { flex: 1 1 auto; }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .card-actions .action-btn { width: 100%; padding: 9px 10px; font-size: 0.88rem; }
@@ -538,12 +669,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="search-row">
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="搜尋法語或主題 (如 金剛經 / 大黑天 / Diamond Sutra)…" autocomplete="off" />
+        <input type="text" id="searchInput" placeholder="搜尋法語、開示或影片 (如 金剛經 / 大黑天 / Zoom)…" autocomplete="off" />
         <button class="clear-btn" id="clearSearchBtn" aria-label="Clear search">✕</button>
       </div>
       <div class="view-tabs" role="tablist">
         <button class="view-tab active" data-view="quotes" role="tab">📜 法語 · Quotes</button>
-        <button class="view-tab" data-view="talks" role="tab">📚 開示 · Talks</button>
+        <button class="view-tab" data-view="talks" role="tab">📚 年份開示 · Talks</button>
+        <button class="view-tab" data-view="videos" role="tab">🎥 影片庫 · Videos</button>
       </div>
       <button class="filter-toggle-btn" id="filterToggleBtn" aria-expanded="false">
         <span>🎛️ 篩選 · Filter</span>
@@ -552,19 +684,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </button>
     </div>
 
-    <!-- Collapsible Filter Drawer (closed by default so first quote shows right away!) -->
+    <!-- Collapsible Filter Drawer -->
     <div class="filter-drawer" id="filterDrawer">
       <div>
-        <div class="drawer-section-label" id="yearLabel">📅 年份 · Year</div>
+        <div class="drawer-section-label">📅 年份 · Year</div>
         <div id="yearPills" class="year-pills"></div>
       </div>
-      <div>
+      <div id="onlyVideoRow">
         <label class="toggle-label">
           <input type="checkbox" id="onlyVideoCheck" />
           <span id="onlyVideoLabel">▶ 僅顯示有 YouTube 影片 · With Video Only</span>
         </label>
       </div>
-      <div>
+      <div id="topicsRow">
         <div class="drawer-section-label" id="topicsLabel">🏷️ 熱門主題 · Popular Topics</div>
         <div class="topics-list" id="topicsList"></div>
       </div>
@@ -573,9 +705,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </div>
 
 <main class="main">
+  <!-- Video Library Sub-Toolbar (only visible in Videos tab) -->
+  <section class="video-toolbar" id="videoToolbar">
+    <div class="vtool-row">
+      <div class="vtool-group" id="videoStatusPills">
+        <button class="pill active" data-vstatus="all">全部影片 · All</button>
+        <button class="pill" data-vstatus="used">✅ 已收錄法語 · Used</button>
+        <button class="pill" data-vstatus="unused">⬜ 未收錄 · Not Used</button>
+      </div>
+      <div class="vtool-group" id="videoArrangePills">
+        <button class="pill active" data-varrange="year">📅 按年份分組 · By Year</button>
+        <button class="pill" data-varrange="date-desc">🗓️ 日期新→舊 · Newest</button>
+        <button class="pill" data-varrange="date-asc">🗓️ 日期舊→新 · Oldest</button>
+      </div>
+    </div>
+  </section>
+
   <div class="results-bar">
     <div id="resultsCount"></div>
     <div class="results-actions">
+      <button class="reset-link" id="expandAllYearsBtn" style="display:none;">全部展開 · Expand All</button>
       <button class="reset-link" id="resetFiltersBtn" style="display:none;">重設篩選 · Reset</button>
     </div>
   </div>
@@ -583,7 +732,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="cards-grid" id="cardsContainer"></div>
 
   <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
-    <button class="load-more-btn" id="loadMoreBtn">載入更多法語 · Load More</button>
+    <button class="load-more-btn" id="loadMoreBtn">載入更多 · Load More</button>
   </div>
 </main>
 
@@ -638,6 +787,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   const DATA = JSON.parse(document.getElementById('dharma-data').textContent);
   const TOPIC_EN = DATA.topicEn || {};
   const SPEAKER_EN = DATA.speakerEnMap || {};
+  const ALL_VIDEOS = DATA.allVideos || [];
   const TALK_MAP = new Map(DATA.talks.map(t => [t.id, t]));
   const QUOTES_BY_TALK = new Map();
   for (const q of DATA.quotes) {
@@ -660,7 +810,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     } catch(_) {}
   }
 
-  // Precompute bilingual search text
+  // Precompute search text
   for (const t of DATA.talks) {
     const topicsEn = t.topics.map(tp => TOPIC_EN[tp] || '').join(' ');
     t._search = (t.date + ' ' + t.serial + ' ' + t.title + ' ' + (t.titleEn || '') + ' ' + t.topics.join(' ') + ' ' + topicsEn + ' ' + t.videos.map(v => v.title).join(' ')).toLowerCase();
@@ -669,14 +819,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const t = TALK_MAP.get(q.talkId);
     q._search = (q.text + ' ' + q.speaker + ' ' + (q.speakerEn || '') + ' ' + (t ? t._search : '')).toLowerCase();
   }
+  for (const v of ALL_VIDEOS) {
+    v._search = (v.date + ' ' + v.year + ' ' + v.title).toLowerCase();
+  }
 
   const state = {
     lang: 'both',
-    view: 'quotes',
+    view: 'quotes', // 'quotes' | 'talks' | 'videos'
     query: '',
     year: 'all',
     topic: '',
     onlyVideo: false,
+    videoStatus: 'all', // 'all' | 'used' | 'unused'
+    videoArrange: 'year', // 'year' | 'date-desc' | 'date-asc'
+    openTalkYears: new Set([2026]),
+    openVideoYears: new Set([2026]),
     pageSize: 25,
     shown: 25,
     activeModalQuoteId: null,
@@ -692,10 +849,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   const filterBadge = document.getElementById('filterBadge');
   const filterArrow = document.getElementById('filterArrow');
   const yearPills = document.getElementById('yearPills');
+  const onlyVideoRow = document.getElementById('onlyVideoRow');
   const onlyVideoCheck = document.getElementById('onlyVideoCheck');
   const onlyVideoLabel = document.getElementById('onlyVideoLabel');
+  const topicsRow = document.getElementById('topicsRow');
   const topicsList = document.getElementById('topicsList');
+  const videoToolbar = document.getElementById('videoToolbar');
+  const videoStatusPills = document.getElementById('videoStatusPills');
+  const videoArrangePills = document.getElementById('videoArrangePills');
   const resultsCount = document.getElementById('resultsCount');
+  const expandAllYearsBtn = document.getElementById('expandAllYearsBtn');
   const resetFiltersBtn = document.getElementById('resetFiltersBtn');
   const cardsContainer = document.getElementById('cardsContainer');
   const loadMoreWrap = document.getElementById('loadMoreWrap');
@@ -758,11 +921,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     return t.titleEn && t.titleEn !== t.title ? `${t.title} · ${t.titleEn}` : t.title;
   }
 
-  // ===== Read Aloud (Web Speech API) =====
+  // ===== Read Aloud =====
   function stopSpeaking() {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     state.speakingId = null;
     document.querySelectorAll('.speak-btn.speaking').forEach(b => {
       b.classList.remove('speaking');
@@ -775,14 +936,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       showToast('此瀏覽器不支援語音朗讀 · Speech not supported');
       return;
     }
-    if (state.speakingId === idKey) {
-      stopSpeaking();
-      return;
-    }
+    if (state.speakingId === idKey) { stopSpeaking(); return; }
     stopSpeaking();
     const utter = new SpeechSynthesisUtterance(text.replace(/•/g, ''));
     utter.lang = 'zh-TW';
-    utter.rate = 0.92; // Gentle, comfortable pace for elders
+    utter.rate = 0.92;
     const voices = window.speechSynthesis.getVoices();
     const zhVoice = voices.find(v => /zh[-_](TW|HK|CN)/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
     if (zhVoice) utter.voice = zhVoice;
@@ -809,7 +967,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       else { cur = cur ? cur + '\n' + line : line; }
     }
     if (cur) chunks.push(cur);
-
     const results = [];
     for (const ch of chunks) {
       const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-TW&tl=en&dt=t&q=' + encodeURIComponent(ch);
@@ -846,10 +1003,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     `;
   }
 
-  // Unique linked YouTube videos count
-  const uniqueLinkedVideos = new Set();
-  for (const t of DATA.talks) for (const v of (t.videos || [])) uniqueLinkedVideos.add(v.videoId);
-  const linkedVideoCount = uniqueLinkedVideos.size;
+  // Update Video Status Pill Counts
+  const usedCount = DATA.stats.usedVideos || ALL_VIDEOS.filter(v => v.used).length;
+  const unusedCount = DATA.stats.unusedVideos || ALL_VIDEOS.filter(v => !v.used).length;
+  videoStatusPills.innerHTML = `
+    <button class="pill active" data-vstatus="all">全部 · All (${ALL_VIDEOS.length})</button>
+    <button class="pill" data-vstatus="used">✅ 已收錄法語 · Used (${usedCount})</button>
+    <button class="pill" data-vstatus="unused">⬜ 未收錄 · Not Used (${unusedCount})</button>
+  `;
 
   function renderStats() {
     const siteTitle = document.getElementById('siteTitle');
@@ -857,43 +1018,43 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const topicsLabel = document.getElementById('topicsLabel');
     if (state.lang === 'en') {
       siteTitle.textContent = 'Dharma Quote Library · Manjusri Vihara';
-      siteSub.textContent = 'Manjusri Vihara Penang (2020–2026) Teachings & YouTube Videos';
-      searchInput.placeholder = 'Search quotes or topics (e.g. Diamond Sutra, Mahakala)...';
+      siteSub.textContent = 'Manjusri Vihara Penang (2020–2026) Teachings & Full Video Archive';
+      searchInput.placeholder = 'Search quotes, episodes, or videos (e.g. Diamond Sutra, Mahakala)...';
       onlyVideoLabel.textContent = '▶ Show Only With YouTube Video';
       topicsLabel.textContent = '🏷️ Popular Topics';
       statsRow.innerHTML = `
         <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> Quotes</span>
         <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> Talks</span>
-        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> YouTube Videos</span>
+        <span class="stat-item">🎥 <strong>${ALL_VIDEOS.length}</strong> Videos (${usedCount} used · ${unusedCount} unused)</span>
       `;
     } else if (state.lang === 'zh') {
       siteTitle.textContent = '文殊精舍法語庫';
-      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示與 YouTube 影片';
-      searchInput.placeholder = '搜尋法語、經文或主題（如 金剛經、大黑天、密勒日巴）…';
+      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示與完整影片庫';
+      searchInput.placeholder = '搜尋法語、開示或影片（如 金剛經、大黑天、密勒日巴）…';
       onlyVideoLabel.textContent = '▶ 僅顯示有 YouTube 影片';
       topicsLabel.textContent = '🏷️ 熱門主題';
       statsRow.innerHTML = `
         <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語</span>
         <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示</span>
-        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> 部 YouTube 影片</span>
+        <span class="stat-item">🎥 <strong>${ALL_VIDEOS.length}</strong> 部影片（${usedCount} 已收錄 · ${unusedCount} 未收錄）</span>
       `;
     } else {
       siteTitle.textContent = '文殊精舍法語庫 · Dharma Quote Library';
-      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與影片';
-      searchInput.placeholder = '搜尋法語或主題 (如 金剛經 / 大黑天 / Diamond Sutra)…';
+      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與完整影片庫';
+      searchInput.placeholder = '搜尋法語、開示或影片 (如 金剛經 / 大黑天 / Diamond Sutra)…';
       onlyVideoLabel.textContent = '▶ 僅顯示有 YouTube 影片 · With Video Only';
       topicsLabel.textContent = '🏷️ 熱門主題 · Popular Topics';
       statsRow.innerHTML = `
         <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語 · Quotes</span>
         <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示 · Talks</span>
-        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> 部影片 · Videos</span>
+        <span class="stat-item">🎥 <strong>${ALL_VIDEOS.length}</strong> 部影片 (${usedCount} 已收錄 · ${unusedCount} 未收錄)</span>
       `;
     }
   }
   renderStats();
 
   // Year pills
-  const years = ['all', ...Array.from(new Set(DATA.talks.map(t => t.year))).sort((a,b) => b - a)];
+  const years = ['all', ...Array.from(new Set([...DATA.talks.map(t => t.year), ...ALL_VIDEOS.map(v => v.year).filter(Boolean)])).sort((a,b) => b - a)];
   yearPills.innerHTML = years.map(y =>
     `<button class="pill${y === 'all' ? ' active' : ''}" data-year="${y}">${y === 'all' ? '全部 · All' : y}</button>`
   ).join('');
@@ -917,7 +1078,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         for (const term of terms) if (!q._search.includes(term)) return false;
         return true;
       });
-    } else {
+    } else if (state.view === 'talks') {
       filteredItems = DATA.talks.filter(t => {
         if (state.year !== 'all' && String(t.year) !== String(state.year)) return false;
         if (state.onlyVideo && (!t.videos || t.videos.length === 0)) return false;
@@ -929,15 +1090,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         }
         return true;
       });
+    } else {
+      filteredItems = ALL_VIDEOS.filter(v => {
+        if (state.year !== 'all' && String(v.year) !== String(state.year)) return false;
+        if (state.videoStatus === 'used' && !v.used) return false;
+        if (state.videoStatus === 'unused' && v.used) return false;
+        for (const term of terms) if (!v._search.includes(term)) return false;
+        return true;
+      });
+      if (state.videoArrange === 'date-asc') {
+        filteredItems = [...filteredItems].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+      } else {
+        filteredItems = [...filteredItems].sort((a, b) => (b.date || '0000').localeCompare(a.date || '0000'));
+      }
     }
-  }
-
-  function buildWhatsAppUrl(q, t) {
-    const enPart = TRANS_CACHE.has('q-' + q.id) ? `\n\n${TRANS_CACHE.get('q-' + q.id)}` : '';
-    const ytLine = t.videos.length ? `\n\n🎥 觀看開示影片：\n${t.videos[0].url}` : '';
-    const snippet = q.text.length > 750 ? q.text.slice(0, 750) + '…' : q.text;
-    const msg = `🪷 文殊精舍法語\n\n${snippet}${enPart}\n\n— ${q.speaker} (${t.date || t.year})${ytLine}`;
-    return 'https://wa.me/?text=' + encodeURIComponent(msg);
   }
 
   function renderVideoButtons(talk, quoteId) {
@@ -957,13 +1123,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   function renderQuoteCard(q) {
     const t = TALK_MAP.get(q.talkId);
     const isLong = q.text.length > 320 || (q.text.match(/\n/g) || []).length > 5;
-    // Keep at most 3 clean tags for elder readability
     const topicsHtml = t.topics.slice(0, 3).map(tp =>
       `<button class="mini-tag" data-topic="${escapeHtml(tp)}">${escapeHtml(fmtTopic(tp))}</button>`
     ).join('');
     const cachedEn = TRANS_CACHE.get('q-' + q.id);
     const isSpeaking = state.speakingId === ('q-' + q.id);
-    const waUrl = buildWhatsAppUrl(q, t);
 
     return `
       <article class="quote-card" data-qid="${q.id}">
@@ -982,7 +1146,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="yt-group">${renderVideoButtons(t, q.id)}</div>
           <div class="card-actions">
             <button class="action-btn speak-btn${isSpeaking ? ' speaking' : ''}" data-speak-quote="${q.id}">${isSpeaking ? '⏹ 停止朗讀 · Stop' : (state.lang === 'en' ? '🔊 Listen' : '🔊 朗讀 · Listen')}</button>
-            <a class="action-btn wa-btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">💬 ${state.lang === 'en' ? 'Share WhatsApp' : '分享 WhatsApp'}</a>
             <button class="action-btn translate-btn${cachedEn ? ' active' : ''}" data-translate-quote="${q.id}">🌐 ${cachedEn ? '隱藏英文' : (state.lang === 'en' ? 'Translate EN' : '翻譯英文 · EN')}</button>
             <button class="action-btn" data-open-talk="${t.id}">📖 ${state.lang === 'en' ? `Full Talk (${t.pointCount})` : `完整開示 (${t.pointCount})`}</button>
           </div>
@@ -991,36 +1154,115 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     `;
   }
 
-  function renderTalkCard(t) {
-    const topicsHtml = t.topics.slice(0, 5).map(tp =>
-      `<button class="mini-tag" data-topic="${escapeHtml(tp)}">${escapeHtml(fmtTopic(tp))}</button>`
-    ).join('');
-    return `
-      <article class="talk-card">
-        <div class="talk-card-top">
-          <div>
-            <div class="meta-left">
-              <span class="badge badge-date">📅 ${t.date || t.year}</span>
-              <span class="badge badge-speaker">${t.pointCount} ${state.lang === 'en' ? 'quotes' : '則法語'}</span>
+  // Year-Accordion Episode List for Talks tab
+  function renderTalksByYear(talks) {
+    const groups = new Map();
+    for (const t of talks) {
+      if (!groups.has(t.year)) groups.set(t.year, []);
+      groups.get(t.year).push(t);
+    }
+    const sortedYears = Array.from(groups.keys()).sort((a, b) => b - a);
+    const autoOpenAll = Boolean(state.query || state.year !== 'all' || state.topic);
+
+    return sortedYears.map(yr => {
+      const list = groups.get(yr);
+      const isOpen = autoOpenAll || state.openTalkYears.has(yr);
+      const rows = list.map(t => {
+        const topicsPreview = t.topics.slice(0, 4).map(tp => fmtTopic(tp)).join(' · ');
+        const hasVid = t.videos && t.videos.length > 0;
+        return `
+          <div class="episode-row" data-open-talk="${t.id}">
+            <div class="episode-main">
+              <div class="episode-date-line">
+                <span class="badge badge-date">📅 ${t.date || t.year}</span>
+                ${t.serial ? `<span class="badge-serial">(${escapeHtml(t.serial)})</span>` : ''}
+                <span class="badge badge-speaker">${t.pointCount} 則法語</span>
+                ${hasVid ? `<span class="badge badge-used">▶ ${t.videos.length} 影片</span>` : ''}
+              </div>
+              <div class="episode-title">${highlightText(fmtTalkTitle(t), state.query)}</div>
+              ${topicsPreview ? `<div class="episode-sub">${escapeHtml(topicsPreview)}</div>` : ''}
             </div>
-            <h3 class="talk-title" data-open-talk="${t.id}">${highlightText(state.lang === 'en' ? t.titleEn : t.title, state.query)}</h3>
-            ${state.lang === 'both' && t.titleEn && t.titleEn !== t.title ? `<div class="talk-title-en">${highlightText(t.titleEn, state.query)}</div>` : ''}
+            <div class="episode-actions">
+              <button class="action-btn compact" data-open-talk="${t.id}">📖 閱讀 · Read →</button>
+            </div>
           </div>
-          <button class="action-btn" data-open-talk="${t.id}">📖 ${state.lang === 'en' ? 'Read Talk' : '閱讀整場開示'}</button>
+        `;
+      }).join('');
+
+      return `
+        <section class="year-accordion${isOpen ? ' open' : ''}" data-acc-year="${yr}" data-acc-kind="talks">
+          <button class="year-acc-header" data-toggle-acc="talks:${yr}">
+            <div class="year-acc-title">
+              <span>📅 ${yr} 年</span>
+              <span class="year-acc-counts">(${list.length} 場開示 · ${list.reduce((s, x) => s + x.pointCount, 0)} 則法語)</span>
+            </div>
+            <span class="year-acc-arrow">${isOpen ? '收合 ▴' : '展開 ▾'}</span>
+          </button>
+          <div class="year-acc-body">${rows}</div>
+        </section>
+      `;
+    }).join('');
+  }
+
+  function renderVideoItemInner(v) {
+    const statusBadge = v.used
+      ? `<span class="badge badge-used">✅ ${state.lang === 'en' ? 'Used in Quotes' : '已收錄法語 · Used'}</span>`
+      : `<span class="badge badge-unused">⬜ ${state.lang === 'en' ? 'Not Used' : '未收錄 · Unused'}</span>`;
+    return `
+      <div class="episode-main">
+        <div class="episode-date-line">
+          <span class="badge badge-date">📅 ${v.date || '—'}</span>
+          ${statusBadge}
         </div>
-        ${topicsHtml ? `<div class="card-topics">${topicsHtml}</div>` : ''}
-        <div class="card-footer">
-          <div class="yt-group">${renderVideoButtons(t, '')}</div>
-        </div>
-      </article>
+        <div class="episode-title">${highlightText(v.title, state.query)}</div>
+      </div>
+      <div class="episode-actions">
+        <button class="yt-btn compact" data-play-direct-vid="${escapeHtml(v.videoId)}" data-play-direct-title="${escapeHtml(v.title)}" data-play-direct-url="${escapeHtml(v.url)}">▶ 播放 · Watch</button>
+        ${v.used && v.talkId ? `<button class="action-btn compact" data-open-talk="${v.talkId}">📖 閱讀法語 · Notes</button>` : ''}
+      </div>
     `;
+  }
+
+  function renderVideosByYear(vids) {
+    const groups = new Map();
+    for (const v of vids) {
+      const y = v.year || 0;
+      if (!groups.has(y)) groups.set(y, []);
+      groups.get(y).push(v);
+    }
+    const sortedYears = Array.from(groups.keys()).sort((a, b) => b - a);
+    const autoOpenAll = Boolean(state.query || state.year !== 'all');
+
+    return sortedYears.map(yr => {
+      const list = groups.get(yr);
+      const uCnt = list.filter(x => x.used).length;
+      const unCnt = list.length - uCnt;
+      const isOpen = autoOpenAll || state.openVideoYears.has(yr);
+      const yrLabel = yr ? `${yr} 年` : '其他 / Other';
+      const rows = list.map(v => `<div class="video-row">${renderVideoItemInner(v)}</div>`).join('');
+
+      return `
+        <section class="year-accordion${isOpen ? ' open' : ''}" data-acc-year="${yr}" data-acc-kind="videos">
+          <button class="year-acc-header" data-toggle-acc="videos:${yr}">
+            <div class="year-acc-title">
+              <span>🎥 ${yrLabel}</span>
+              <span class="year-acc-counts">(${list.length} 部影片 · ✅ ${uCnt} 已收錄 · ⬜ ${unCnt} 未收錄)</span>
+            </div>
+            <span class="year-acc-arrow">${isOpen ? '收合 ▴' : '展開 ▾'}</span>
+          </button>
+          <div class="year-acc-body">${rows}</div>
+        </section>
+      `;
+    }).join('');
   }
 
   function updateFilterBadge() {
     let activeCount = 0;
     if (state.year !== 'all') activeCount++;
-    if (state.topic) activeCount++;
-    if (state.onlyVideo) activeCount++;
+    if (state.view !== 'videos') {
+      if (state.topic) activeCount++;
+      if (state.onlyVideo) activeCount++;
+    }
     filterBadge.textContent = activeCount;
     filterBadge.style.display = activeCount > 0 ? 'inline' : 'none';
     filterToggleBtn.classList.toggle('has-active', activeCount > 0);
@@ -1031,39 +1273,56 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     computeFiltered();
     updateFilterBadge();
 
-    const hasFilters = state.query || state.year !== 'all' || state.topic || state.onlyVideo;
+    const isVideos = state.view === 'videos';
+    const isTalks = state.view === 'talks';
+    const isAccordionView = isTalks || (isVideos && state.videoArrange === 'year');
+
+    videoToolbar.classList.toggle('show', isVideos);
+    onlyVideoRow.style.display = isVideos ? 'none' : 'block';
+    topicsRow.style.display = isVideos ? 'none' : 'block';
+    expandAllYearsBtn.style.display = isAccordionView && filteredItems.length ? 'inline' : 'none';
+
+    const hasFilters = state.query || state.year !== 'all' || (!isVideos && (state.topic || state.onlyVideo)) || (isVideos && state.videoStatus !== 'all');
     resetFiltersBtn.style.display = hasFilters ? 'inline' : 'none';
     clearSearchBtn.classList.toggle('show', Boolean(state.query));
 
     const total = filteredItems.length;
-    const showing = Math.min(state.shown, total);
-    const unitZh = state.view === 'quotes' ? '則法語' : '場開示';
-    const unitEn = state.view === 'quotes' ? 'quotes' : 'talks';
-    resultsCount.innerHTML = (state.lang === 'en'
-      ? `Showing <strong>${showing.toLocaleString()}</strong> of <strong>${total.toLocaleString()}</strong> ${unitEn}`
-      : `顯示 <strong>${showing.toLocaleString()}</strong> / <strong>${total.toLocaleString()}</strong> ${unitZh}`)
-      + (state.year !== 'all' ? ` &nbsp;|&nbsp; 📅 <strong>${state.year}</strong>` : '')
-      + (state.topic ? ` &nbsp;|&nbsp; 🏷️ <strong>${escapeHtml(fmtTopic(state.topic))}</strong>` : '');
+    if (isTalks) {
+      resultsCount.innerHTML = `共 <strong>${total}</strong> 場開示（點擊年份展開全部集數） · <strong>${total}</strong> episodes (tap a year to expand)`;
+    } else if (isVideos) {
+      const u = filteredItems.filter(v => v.used).length;
+      resultsCount.innerHTML = `共 <strong>${total}</strong> 部影片（✅ ${u} 已收錄法語 · ⬜ ${total - u} 未收錄）`;
+    } else {
+      const showing = Math.min(state.shown, total);
+      resultsCount.innerHTML = `顯示 <strong>${showing.toLocaleString()}</strong> / <strong>${total.toLocaleString()}</strong> 則法語`
+        + (state.year !== 'all' ? ` &nbsp;|&nbsp; 📅 <strong>${state.year}</strong>` : '')
+        + (state.topic ? ` &nbsp;|&nbsp; 🏷️ <strong>${escapeHtml(fmtTopic(state.topic))}</strong>` : '');
+    }
 
     if (!total) {
-      cardsContainer.innerHTML = `<div class="empty-state">找不到符合條件的法語 · No matching results.<br/><br/><button class="icon-btn primary" id="emptyResetBtn">重設篩選 · Reset Filters</button></div>`;
+      cardsContainer.innerHTML = `<div class="empty-state">找不到符合條件的內容 · No matching results.<br/><br/><button class="icon-btn primary" id="emptyResetBtn">重設篩選 · Reset Filters</button></div>`;
       loadMoreWrap.style.display = 'none';
       return;
     }
 
-    const slice = filteredItems.slice(0, state.shown);
-    cardsContainer.innerHTML = state.view === 'quotes'
-      ? slice.map(renderQuoteCard).join('')
-      : slice.map(renderTalkCard).join('');
-
-    if (state.shown < total) {
-      loadMoreWrap.style.display = 'block';
-      const rem = total - state.shown;
-      loadMoreBtn.textContent = state.lang === 'en'
-        ? `Load More (${rem.toLocaleString()} remaining)`
-        : `載入更多 · Load More（還有 ${rem.toLocaleString()} 則）`;
-    } else {
+    if (isTalks) {
+      cardsContainer.innerHTML = renderTalksByYear(filteredItems);
       loadMoreWrap.style.display = 'none';
+    } else if (isVideos) {
+      if (state.videoArrange === 'year') {
+        cardsContainer.innerHTML = renderVideosByYear(filteredItems);
+        loadMoreWrap.style.display = 'none';
+      } else {
+        const slice = filteredItems.slice(0, state.shown);
+        cardsContainer.innerHTML = slice.map(v => `<div class="video-row-card">${renderVideoItemInner(v)}</div>`).join('');
+        loadMoreWrap.style.display = state.shown < total ? 'block' : 'none';
+        if (state.shown < total) loadMoreBtn.textContent = `載入更多影片 · Load More（還有 ${total - state.shown} 部）`;
+      }
+    } else {
+      const slice = filteredItems.slice(0, state.shown);
+      cardsContainer.innerHTML = slice.map(renderQuoteCard).join('');
+      loadMoreWrap.style.display = state.shown < total ? 'block' : 'none';
+      if (state.shown < total) loadMoreBtn.textContent = `載入更多法語 · Load More（還有 ${(total - state.shown).toLocaleString()} 則）`;
     }
   }
 
@@ -1095,7 +1354,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
   }
 
-  // Video Modal
+  // Direct Video Player (for Video Library tab)
+  function openDirectVideoModal(videoId, title, url) {
+    stopSpeaking();
+    videoModalTitle.textContent = title;
+    ytIframe.src = `https://www.youtube.com/embed/${videoId}?rel=0&autoplay=1`;
+    modalExternalYt.href = url;
+    modalPartsGroup.innerHTML = '';
+    modalQuoteWrap.style.display = 'none';
+    state.activeModalQuoteId = null;
+    videoModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  // Talk Video Modal
   function openVideoModal(talkId, vidIdx, quoteId) {
     stopSpeaking();
     const t = TALK_MAP.get(talkId);
@@ -1176,8 +1448,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="talk-point-num">
             <span>第 ${q.pointNum} 則 &nbsp; <span class="badge badge-speaker">${escapeHtml(fmtSpeaker(q.speaker))}</span></span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="action-btn speak-btn" style="min-height:38px;padding:6px 12px;" data-modal-speak="${q.id}">🔊 朗讀</button>
-              <button class="action-btn translate-btn${cached ? ' active' : ''}" style="min-height:38px;padding:6px 12px;" data-modal-translate="${q.id}">🌐 ${cached ? '隱藏英文' : '翻譯英文'}</button>
+              <button class="action-btn speak-btn compact" data-modal-speak="${q.id}">🔊 朗讀</button>
+              <button class="action-btn translate-btn compact${cached ? ' active' : ''}" data-modal-translate="${q.id}">🌐 ${cached ? '隱藏英文' : '翻譯英文'}</button>
             </div>
           </div>
           <div class="quote-body">${highlightText(q.text, state.query)}</div>
@@ -1186,7 +1458,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       `;
     }).join('');
 
-    const bottomBack = `<div class="modal-footer-back"><button class="modal-back-btn" data-close-talk-bottom="1">← 返回法語列表 · Back to Quotes</button></div>`;
+    const bottomBack = `<div class="modal-footer-back"><button class="modal-back-btn" data-close-talk-bottom="1">← 返回 · Back</button></div>`;
     talkModalBody.innerHTML = vidsHtml + ptsHtml + bottomBack;
     talkModal.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1206,7 +1478,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     filterArrow.textContent = isOpen ? '▴' : '▾';
   });
 
-  // Large Text Toggle (persisted)
+  // Large Text Toggle
   const largeTextBtn = document.getElementById('largeTextBtn');
   function applyLargeText(on) {
     document.documentElement.setAttribute('data-large', on ? 'true' : 'false');
@@ -1239,7 +1511,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     });
   });
 
-  // Search & Filters
+  // Search & View Tabs
   let searchTimer = null;
   searchInput.addEventListener('input', e => {
     clearTimeout(searchTimer);
@@ -1273,10 +1545,44 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     render(true);
   });
 
+  // Video toolbar pills
+  videoStatusPills.addEventListener('click', e => {
+    const btn = e.target.closest('[data-vstatus]');
+    if (!btn) return;
+    videoStatusPills.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.videoStatus = btn.dataset.vstatus;
+    render(true);
+  });
+  videoArrangePills.addEventListener('click', e => {
+    const btn = e.target.closest('[data-varrange]');
+    if (!btn) return;
+    videoArrangePills.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.videoArrange = btn.dataset.varrange;
+    render(true);
+  });
+
+  // Expand / Collapse all years button
+  expandAllYearsBtn.addEventListener('click', () => {
+    const set = state.view === 'talks' ? state.openTalkYears : state.openVideoYears;
+    const allYrs = years.filter(y => y !== 'all').map(Number);
+    if (set.size >= allYrs.length) {
+      set.clear();
+      expandAllYearsBtn.textContent = '全部展開 · Expand All';
+    } else {
+      allYrs.forEach(y => set.add(y));
+      set.add(0);
+      expandAllYearsBtn.textContent = '全部收合 · Collapse All';
+    }
+    render(false);
+  });
+
   function resetAllFilters() {
-    state.query = ''; state.year = 'all'; state.topic = ''; state.onlyVideo = false;
+    state.query = ''; state.year = 'all'; state.topic = ''; state.onlyVideo = false; state.videoStatus = 'all';
     searchInput.value = ''; onlyVideoCheck.checked = false;
     yearPills.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b.dataset.year === 'all'));
+    videoStatusPills.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b.dataset.vstatus === 'all'));
     renderTopics();
     render(true);
   }
@@ -1287,6 +1593,28 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   document.addEventListener('click', e => {
     if (e.target.id === 'emptyResetBtn') { resetAllFilters(); return; }
     if (e.target.closest('[data-close-talk-bottom]')) { closeTalkModal(); return; }
+
+    // Year Accordion toggle
+    const accBtn = e.target.closest('[data-toggle-acc]');
+    if (accBtn) {
+      const [kind, yrStr] = accBtn.dataset.toggleAcc.split(':');
+      const yr = Number(yrStr);
+      const set = kind === 'talks' ? state.openTalkYears : state.openVideoYears;
+      const section = accBtn.closest('.year-accordion');
+      if (section) {
+        const nowOpen = section.classList.toggle('open');
+        if (nowOpen) set.add(yr); else set.delete(yr);
+        const arrow = accBtn.querySelector('.year-acc-arrow');
+        if (arrow) arrow.textContent = nowOpen ? '收合 ▴' : '展開 ▾';
+      }
+      return;
+    }
+
+    const directVid = e.target.closest('[data-play-direct-vid]');
+    if (directVid) {
+      openDirectVideoModal(directVid.dataset.playDirectVid, directVid.dataset.playDirectTitle, directVid.dataset.playDirectUrl);
+      return;
+    }
     const exp = e.target.closest('[data-expand]');
     if (exp) {
       const body = document.getElementById('qb-' + exp.dataset.expand);
@@ -1338,8 +1666,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   // 随缘 button
   document.getElementById('randomBtn').addEventListener('click', () => {
-    const pool = state.view === 'quotes' && filteredItems.length ? filteredItems : DATA.quotes;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const pick = DATA.quotes[Math.floor(Math.random() * DATA.quotes.length)];
     if (!pick) return;
     const t = TALK_MAP.get(pick.talkId);
     if (t && t.videos.length) openVideoModal(t.id, 0, pick.id);
@@ -1372,5 +1699,6 @@ html_out = HTML_TEMPLATE.replace('__DHARMA_JSON__', json_str)
 with open(OUT_HTML, 'w', encoding='utf-8') as f:
     f.write(html_out)
 
-print(f"Generated elder-friendly HTML: {OUT_HTML}")
+print(f"Generated HTML with full Video Library & Year-Accordion Talks: {OUT_HTML}")
+print(f"All Videos: {len(all_videos)} | Used: {data['stats']['usedVideos']} | Unused: {data['stats']['unusedVideos']}")
 print(f"File size: {os.path.getsize(OUT_HTML)/1024:.1f} KB ({os.path.getsize(OUT_HTML)/1024/1024:.2f} MB)")
