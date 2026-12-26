@@ -529,14 +529,12 @@
         </div>
       </div>
       <div class="top-actions">
-        <div class="lang-switch" role="group" aria-label="Display language">
-          <button class="lang-btn active" data-lang="both">中/EN</button>
+        <div class="lang-switch" role="group" aria-label="Language mode">
+          <button class="lang-btn active" data-lang="both">🌐 中英 · Bilingual</button>
           <button class="lang-btn" data-lang="zh">中文</button>
-          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="en">English</button>
         </div>
-        <button class="icon-btn primary" id="randomBtn" title="隨機閱讀一則法語 / Random Quote">🎲 隨機 · Random</button>
-        <button class="icon-btn" id="fontDownBtn" title="縮小字體 / Smaller Font">A-</button>
-        <button class="icon-btn" id="fontUpBtn" title="放大字體 / Larger Font">A+</button>
+        <button class="icon-btn primary" id="randomBtn" title="隨緣閱讀一則法語 / Serendipitous Dharma Quote">🪷 随缘</button>
         <button class="icon-btn" id="themeBtn" title="切換日夜間模式 / Toggle Theme">🌙 Dark</button>
       </div>
     </div>
@@ -559,12 +557,9 @@
     </div>
     <div class="filter-row">
       <div id="yearPills" class="year-pills"></div>
-      <select class="filter-select" id="speakerSelect" aria-label="Filter by speaker">
-        <option value="all">👤 全部講者 · All Speakers</option>
-      </select>
       <label class="toggle-label">
         <input type="checkbox" id="onlyVideoCheck" />
-        <span>▶ 有影片 · With Video</span>
+        <span id="onlyVideoLabel">▶ 有影片 · With Video</span>
       </label>
     </div>
   </div>
@@ -684,12 +679,10 @@
     view: 'quotes',
     query: '',
     year: 'all',
-    speaker: 'all',
     topic: '',
     onlyVideo: false,
     pageSize: 30,
     shown: 30,
-    fontScale: 1.04,
     activeModalQuoteId: null,
   };
 
@@ -698,8 +691,8 @@
   const searchInput = document.getElementById('searchInput');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
   const yearPills = document.getElementById('yearPills');
-  const speakerSelect = document.getElementById('speakerSelect');
   const onlyVideoCheck = document.getElementById('onlyVideoCheck');
+  const onlyVideoLabel = document.getElementById('onlyVideoLabel');
   const topicsList = document.getElementById('topicsList');
   const resultsCount = document.getElementById('resultsCount');
   const resetFiltersBtn = document.getElementById('resetFiltersBtn');
@@ -823,25 +816,50 @@
     `;
   }
 
-  // Init stats
+  // Count unique linked YouTube videos
+  const uniqueLinkedVideos = new Set();
+  for (const t of DATA.talks) {
+    for (const v of (t.videos || [])) uniqueLinkedVideos.add(v.videoId);
+  }
+  const linkedVideoCount = uniqueLinkedVideos.size;
+
+  // Init stats & language-aware UI labels
   function renderStats() {
+    const siteTitle = document.getElementById('siteTitle');
+    const siteSub = document.getElementById('siteSub');
+    const topicsLabel = document.getElementById('topicsLabel');
     if (state.lang === 'en') {
+      siteTitle.textContent = 'Dharma Quote Library · Manjusri Vihara';
+      siteSub.textContent = 'Manjusri Vihara Penang (2020–2026) Complete Teachings & YouTube Archive';
+      searchInput.placeholder = 'Search topics or quotes (e.g. Diamond Sutra, Mahakala, Milarepa)...';
+      onlyVideoLabel.textContent = '▶ With Video Only';
+      topicsLabel.textContent = '🏷️ Popular Topics';
       statsRow.innerHTML = `
         <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> Teaching Points</span>
         <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> Dharma Talks (2020–2026)</span>
-        <span class="stat-item">▶ <strong>${DATA.stats.matchedTalks}</strong> Talks Linked to YouTube</span>
+        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> Linked YouTube Videos (${DATA.stats.matchedTalks} talks)</span>
       `;
     } else if (state.lang === 'zh') {
+      siteTitle.textContent = '文殊精舍法語庫';
+      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與 YouTube 影片庫';
+      searchInput.placeholder = '搜尋法語、經文、主題、日期或關鍵字（如 金剛經、大黑天、密勒日巴）…';
+      onlyVideoLabel.textContent = '▶ 僅顯示有影片';
+      topicsLabel.textContent = '🏷️ 熱門主題';
       statsRow.innerHTML = `
         <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語要點</span>
         <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場佛法開示 (2020–2026)</span>
-        <span class="stat-item">▶ <strong>${DATA.stats.matchedTalks}</strong> 場已連結 YouTube 影片</span>
+        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> 部 YouTube 影片（對應 ${DATA.stats.matchedTalks} 場開示）</span>
       `;
     } else {
+      siteTitle.textContent = '文殊精舍法語庫 · Dharma Quote Library';
+      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與影片連結 · Manjusri Vihara Penang (2020–2026)';
+      searchInput.placeholder = '搜尋中文或英文主題 (如 金剛經 / Diamond Sutra / Mahakala)… / Search ZH or EN topics & quotes...';
+      onlyVideoLabel.textContent = '▶ 有影片 · With Video';
+      topicsLabel.textContent = '🏷️ 熱門主題 · Popular Topics';
       statsRow.innerHTML = `
         <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語要點 · Teaching Points</span>
-        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示 · Talks (2020–2026)</span>
-        <span class="stat-item">▶ <strong>${DATA.stats.matchedTalks}</strong> 場已連結 YouTube 影片 · Linked Videos</span>
+        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示 · Talks</span>
+        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> 部 YouTube 影片 · Linked Videos (${DATA.stats.matchedTalks} talks)</span>
       `;
     }
   }
@@ -852,22 +870,6 @@
   yearPills.innerHTML = years.map(y =>
     `<button class="pill${y === 'all' ? ' active' : ''}" data-year="${y}">${y === 'all' ? '全部 · All' : y}</button>`
   ).join('');
-
-  // Init speaker select
-  const speakerCounts = {};
-  for (const q of DATA.quotes) speakerCounts[q.speaker] = (speakerCounts[q.speaker] || 0) + 1;
-  function populateSpeakers() {
-    const prev = state.speaker;
-    speakerSelect.innerHTML = `<option value="all">👤 ${state.lang === 'en' ? 'All Speakers' : state.lang === 'zh' ? '全部講者' : '全部講者 · All Speakers'}</option>`;
-    Object.entries(speakerCounts).sort((a,b) => b[1] - a[1]).forEach(([sp, cnt]) => {
-      const opt = document.createElement('option');
-      opt.value = sp;
-      opt.textContent = `${fmtSpeaker(sp)} (${cnt})`;
-      speakerSelect.appendChild(opt);
-    });
-    speakerSelect.value = prev;
-  }
-  populateSpeakers();
 
   function renderTopics() {
     topicsList.innerHTML = DATA.topTopics.map(tp =>
@@ -883,7 +885,6 @@
       filteredItems = DATA.quotes.filter(q => {
         const t = TALK_MAP.get(q.talkId);
         if (state.year !== 'all' && String(t.year) !== String(state.year)) return false;
-        if (state.speaker !== 'all' && q.speaker !== state.speaker) return false;
         if (state.onlyVideo && (!t.videos || t.videos.length === 0)) return false;
         if (state.topic && !t.topics.includes(state.topic) && !q.text.includes(state.topic)) return false;
         for (const term of terms) {
@@ -896,10 +897,6 @@
         if (state.year !== 'all' && String(t.year) !== String(state.year)) return false;
         if (state.onlyVideo && (!t.videos || t.videos.length === 0)) return false;
         if (state.topic && !t.topics.includes(state.topic)) return false;
-        if (state.speaker !== 'all') {
-          const qs = QUOTES_BY_TALK.get(t.id) || [];
-          if (!qs.some(q => q.speaker === state.speaker)) return false;
-        }
         if (terms.length) {
           const qs = QUOTES_BY_TALK.get(t.id) || [];
           const hay = t._search + ' ' + qs.map(q => q.text.toLowerCase()).join(' ');
@@ -987,7 +984,7 @@
     if (resetShown) state.shown = state.pageSize;
     computeFiltered();
 
-    const hasFilters = state.query || state.year !== 'all' || state.speaker !== 'all' || state.topic || state.onlyVideo;
+    const hasFilters = state.query || state.year !== 'all' || state.topic || state.onlyVideo;
     resetFiltersBtn.style.display = hasFilters ? 'inline' : 'none';
     translateVisibleBtn.style.display = state.view === 'quotes' && filteredItems.length ? 'inline-flex' : 'none';
     clearSearchBtn.classList.toggle('show', Boolean(state.query));
@@ -1179,7 +1176,6 @@
       btn.classList.add('active');
       state.lang = btn.dataset.lang;
       renderStats();
-      populateSpeakers();
       renderTopics();
       render(false);
     });
@@ -1199,23 +1195,7 @@
       document.querySelectorAll('.view-tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.view = btn.dataset.view;
-      // Mobile topics expand/collapse toggle
-  const toggleTopicsWrapBtn = document.getElementById('toggleTopicsWrapBtn');
-  if (toggleTopicsWrapBtn) {
-    toggleTopicsWrapBtn.addEventListener('click', () => {
-      const compact = topicsList.classList.toggle('mobile-compact');
-      toggleTopicsWrapBtn.textContent = compact ? '展開全部 · Expand ▾' : '收合 · Compact ▴';
-    });
-  }
-
-  // Back to top floating button
-  const backTopBtn = document.getElementById('backTopBtn');
-  window.addEventListener('scroll', () => {
-    backTopBtn.classList.toggle('show', window.scrollY > 500);
-  }, { passive: true });
-  backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-  render(true);
+      render(true);
     });
   });
   yearPills.addEventListener('click', e => {
@@ -1224,72 +1204,23 @@
     yearPills.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     state.year = btn.dataset.year;
-    // Mobile topics expand/collapse toggle
-  const toggleTopicsWrapBtn = document.getElementById('toggleTopicsWrapBtn');
-  if (toggleTopicsWrapBtn) {
-    toggleTopicsWrapBtn.addEventListener('click', () => {
-      const compact = topicsList.classList.toggle('mobile-compact');
-      toggleTopicsWrapBtn.textContent = compact ? '展開全部 · Expand ▾' : '收合 · Compact ▴';
-    });
-  }
-
-  // Back to top floating button
-  const backTopBtn = document.getElementById('backTopBtn');
-  window.addEventListener('scroll', () => {
-    backTopBtn.classList.toggle('show', window.scrollY > 500);
-  }, { passive: true });
-  backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-  render(true);
+    render(true);
   });
-  speakerSelect.addEventListener('change', e => { state.speaker = e.target.value; render(true); });
   onlyVideoCheck.addEventListener('change', e => { state.onlyVideo = e.target.checked; render(true); });
   topicsList.addEventListener('click', e => {
     const chip = e.target.closest('[data-topic]');
     if (!chip) return;
     state.topic = state.topic === chip.dataset.topic ? '' : chip.dataset.topic;
     renderTopics();
-    // Mobile topics expand/collapse toggle
-  const toggleTopicsWrapBtn = document.getElementById('toggleTopicsWrapBtn');
-  if (toggleTopicsWrapBtn) {
-    toggleTopicsWrapBtn.addEventListener('click', () => {
-      const compact = topicsList.classList.toggle('mobile-compact');
-      toggleTopicsWrapBtn.textContent = compact ? '展開全部 · Expand ▾' : '收合 · Compact ▴';
-    });
-  }
-
-  // Back to top floating button
-  const backTopBtn = document.getElementById('backTopBtn');
-  window.addEventListener('scroll', () => {
-    backTopBtn.classList.toggle('show', window.scrollY > 500);
-  }, { passive: true });
-  backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-  render(true);
+    render(true);
   });
 
   function resetAllFilters() {
-    state.query = ''; state.year = 'all'; state.speaker = 'all'; state.topic = ''; state.onlyVideo = false;
-    searchInput.value = ''; speakerSelect.value = 'all'; onlyVideoCheck.checked = false;
+    state.query = ''; state.year = 'all'; state.topic = ''; state.onlyVideo = false;
+    searchInput.value = ''; onlyVideoCheck.checked = false;
     yearPills.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b.dataset.year === 'all'));
     renderTopics();
-    // Mobile topics expand/collapse toggle
-  const toggleTopicsWrapBtn = document.getElementById('toggleTopicsWrapBtn');
-  if (toggleTopicsWrapBtn) {
-    toggleTopicsWrapBtn.addEventListener('click', () => {
-      const compact = topicsList.classList.toggle('mobile-compact');
-      toggleTopicsWrapBtn.textContent = compact ? '展開全部 · Expand ▾' : '收合 · Compact ▴';
-    });
-  }
-
-  // Back to top floating button
-  const backTopBtn = document.getElementById('backTopBtn');
-  window.addEventListener('scroll', () => {
-    backTopBtn.classList.toggle('show', window.scrollY > 500);
-  }, { passive: true });
-  backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-  render(true);
+    render(true);
   }
   resetFiltersBtn.addEventListener('click', resetAllFilters);
   loadMoreBtn.addEventListener('click', () => { state.shown += state.pageSize; render(false); });
@@ -1328,23 +1259,7 @@
     if (tag) {
       state.topic = state.topic === tag.dataset.topic ? '' : tag.dataset.topic;
       renderTopics();
-      // Mobile topics expand/collapse toggle
-  const toggleTopicsWrapBtn = document.getElementById('toggleTopicsWrapBtn');
-  if (toggleTopicsWrapBtn) {
-    toggleTopicsWrapBtn.addEventListener('click', () => {
-      const compact = topicsList.classList.toggle('mobile-compact');
-      toggleTopicsWrapBtn.textContent = compact ? '展開全部 · Expand ▾' : '收合 · Compact ▴';
-    });
-  }
-
-  // Back to top floating button
-  const backTopBtn = document.getElementById('backTopBtn');
-  window.addEventListener('scroll', () => {
-    backTopBtn.classList.toggle('show', window.scrollY > 500);
-  }, { passive: true });
-  backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-  render(true);
+      render(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -1369,15 +1284,6 @@
     const t = TALK_MAP.get(pick.talkId);
     if (t && t.videos.length) openVideoModal(t.id, 0, pick.id);
     else openTalkModal(pick.talkId);
-  });
-
-  document.getElementById('fontUpBtn').addEventListener('click', () => {
-    state.fontScale = Math.min(1.45, +(state.fontScale + 0.08).toFixed(2));
-    document.documentElement.style.setProperty('--quote-size', state.fontScale + 'rem');
-  });
-  document.getElementById('fontDownBtn').addEventListener('click', () => {
-    state.fontScale = Math.max(0.86, +(state.fontScale - 0.08).toFixed(2));
-    document.documentElement.style.setProperty('--quote-size', state.fontScale + 'rem');
   });
 
   const themeBtn = document.getElementById('themeBtn');
