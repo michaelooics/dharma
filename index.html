@@ -7,56 +7,66 @@
 <style>
   :root {
     --bg: #FAF6F0;
-    --bg-subtle: #F2EBE0;
+    --bg-subtle: #F1E9DD;
     --surface: #FFFFFF;
     --surface-hover: #FFFDF9;
-    --border: #E6DDD0;
-    --border-strong: #D4C7B4;
-    --text: #2B231D;
-    --text-muted: #6F6154;
-    --text-soft: #968779;
-    --accent: #9C5427;
-    --accent-hover: #7D401B;
+    --border: #DFD4C4;
+    --border-strong: #C6B7A2;
+    --text: #1D1712;
+    --text-muted: #54473C;
+    --text-soft: #6E5F52;
+    --accent: #944A1E;
+    --accent-hover: #733714;
     --accent-soft: #F7EAE0;
-    --gold: #B8892D;
-    --gold-soft: #FBF4E2;
-    --yt: #C42B2B;
-    --yt-soft: #FDECEC;
-    --en-bg: #F6F8FB;
-    --en-border: #C5D5E8;
-    --en-accent: #2C5E8A;
-    --shadow-sm: 0 1px 3px rgba(43, 35, 29, 0.06);
-    --shadow-md: 0 6px 20px rgba(43, 35, 29, 0.08);
-    --shadow-lg: 0 18px 48px rgba(25, 18, 12, 0.22);
-    --radius: 14px;
+    --gold: #9A6E18;
+    --gold-soft: #FBF3DE;
+    --yt: #C42020;
+    --yt-soft: #FDEAEA;
+    --wa: #1B7A43;
+    --wa-soft: #E8F6EE;
+    --en-bg: #F3F7FC;
+    --en-border: #B9CDE3;
+    --en-accent: #225482;
+    --shadow-sm: 0 2px 6px rgba(29, 23, 18, 0.06);
+    --shadow-md: 0 6px 20px rgba(29, 23, 18, 0.09);
+    --shadow-lg: 0 18px 48px rgba(20, 14, 9, 0.28);
+    --radius: 16px;
     --font-serif: "Noto Serif TC", "Songti TC", "STSong", "PMingLiU", Georgia, serif;
     --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --quote-size: 1.04rem;
+    --quote-size: 1.18rem;
+    --ui-size: 0.94rem;
+  }
+
+  [data-large="true"] {
+    --quote-size: 1.44rem;
+    --ui-size: 1.04rem;
   }
 
   [data-theme="dark"] {
-    --bg: #171412;
-    --bg-subtle: #211D19;
-    --surface: #241F1B;
-    --surface-hover: #2C2621;
-    --border: #383029;
-    --border-strong: #4B4036;
-    --text: #EFE8DE;
-    --text-muted: #B6A99A;
-    --text-soft: #85786A;
-    --accent: #D98B54;
-    --accent-hover: #E7A06D;
-    --accent-soft: rgba(217, 139, 84, 0.14);
-    --gold: #DFB55B;
-    --gold-soft: rgba(223, 181, 91, 0.14);
-    --yt: #EF5350;
-    --yt-soft: rgba(239, 83, 80, 0.15);
-    --en-bg: #1C232B;
-    --en-border: #32475C;
-    --en-accent: #7EB3E0;
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.6);
+    --bg: #151210;
+    --bg-subtle: #201B17;
+    --surface: #231E1A;
+    --surface-hover: #2B2520;
+    --border: #3B322B;
+    --border-strong: #52463C;
+    --text: #F6F1EA;
+    --text-muted: #CFC3B6;
+    --text-soft: #AFA092;
+    --accent: #E2945B;
+    --accent-hover: #F0A873;
+    --accent-soft: rgba(226, 148, 91, 0.16);
+    --gold: #E8C066;
+    --gold-soft: rgba(232, 192, 102, 0.16);
+    --yt: #FF6B6B;
+    --yt-soft: rgba(255, 107, 107, 0.16);
+    --wa: #5AD18B;
+    --wa-soft: rgba(90, 209, 139, 0.15);
+    --en-bg: #1A232D;
+    --en-border: #344C64;
+    --en-accent: #8BC0EE;
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.65);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -66,453 +76,418 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    line-height: 1.65;
+    font-size: var(--ui-size);
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   button, a, input, select { touch-action: manipulation; }
 
-  /* Header */
+  /* Calm Header */
   .hero {
     background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg) 100%);
     border-bottom: 1px solid var(--border);
-    padding: 22px 20px 18px;
+    padding: 18px 20px 14px;
   }
-  .hero-inner { max-width: 1120px; margin: 0 auto; }
+  .hero-inner { max-width: 980px; margin: 0 auto; }
   .topbar {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
   }
-  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
   .brand-mark {
     width: 46px; height: 46px; border-radius: 12px;
     background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
     color: #fff; display: grid; place-items: center;
-    font-family: var(--font-serif); font-size: 1.45rem; font-weight: 700;
+    font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700;
     box-shadow: var(--shadow-sm); flex-shrink: 0;
   }
   .brand h1 {
     margin: 0; font-family: var(--font-serif);
-    font-size: clamp(1.3rem, 2.4vw, 1.8rem); font-weight: 700;
+    font-size: clamp(1.32rem, 2.5vw, 1.8rem); font-weight: 700;
     letter-spacing: 0.02em; line-height: 1.25;
   }
-  .brand .sub { color: var(--text-muted); font-size: 0.87rem; margin-top: 2px; }
-  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .brand .sub { color: var(--text-muted); font-size: 0.9rem; margin-top: 2px; }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .icon-btn {
     background: var(--surface); color: var(--text);
-    border: 1px solid var(--border); border-radius: 999px;
-    padding: 6px 12px; font-size: 0.82rem; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 5px;
+    border: 1.5px solid var(--border-strong); border-radius: 999px;
+    padding: 8px 15px; min-height: 42px; font-size: 0.92rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     transition: all 0.15s ease; font-family: inherit; text-decoration: none;
   }
   .icon-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-hover); }
   .icon-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   .icon-btn.primary:hover { background: var(--accent-hover); color: #fff; }
+  .icon-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
   .lang-switch {
     display: inline-flex; background: var(--bg-subtle);
-    border: 1px solid var(--border); border-radius: 999px; padding: 2px;
+    border: 1.5px solid var(--border-strong); border-radius: 999px; padding: 3px;
   }
   .lang-btn {
     border: none; background: transparent; color: var(--text-muted);
-    padding: 4px 10px; border-radius: 999px; font-size: 0.79rem;
+    padding: 6px 12px; min-height: 36px; border-radius: 999px; font-size: 0.88rem;
     font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s;
   }
   .lang-btn.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
 
   .stats-row {
-    display: flex; gap: 18px; flex-wrap: wrap;
-    margin-top: 14px; font-size: 0.84rem; color: var(--text-muted);
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-top: 12px; font-size: 0.9rem; color: var(--text-muted);
   }
-  .stat-item strong { color: var(--text); font-weight: 600; }
+  .stat-item strong { color: var(--text); font-weight: 700; }
 
-  /* Sticky Search & Controls */
+  /* Calm Sticky Controls */
   .controls-wrap {
     position: sticky; top: 0; z-index: 30;
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
-    padding: 12px 20px;
+    padding: 10px 20px;
   }
-  .controls { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-  .search-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .search-box { flex: 1 1 280px; position: relative; }
+  .controls { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .search-box { flex: 1 1 260px; position: relative; }
   .search-box input {
-    width: 100%; padding: 10px 38px 10px 40px; border-radius: 999px;
-    border: 1px solid var(--border-strong); background: var(--surface);
-    color: var(--text); font-size: 0.94rem; font-family: inherit;
-    outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%; padding: 11px 40px 11px 42px; min-height: 46px;
+    border-radius: 999px; border: 1.5px solid var(--border-strong);
+    background: var(--surface); color: var(--text);
+    font-size: 1rem; font-family: inherit; outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
   .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-soft); pointer-events: none; }
+  .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-soft); pointer-events: none; font-size: 1.05rem; }
   .clear-btn {
     position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-    background: none; border: none; color: var(--text-soft); cursor: pointer;
-    font-size: 1.05rem; padding: 4px 6px; display: none;
+    background: var(--bg-subtle); border: none; color: var(--text);
+    cursor: pointer; font-size: 1rem; width: 30px; height: 30px; border-radius: 50%;
+    display: none; place-items: center;
   }
-  .clear-btn.show { display: block; }
-  .clear-btn:hover { color: var(--text); }
+  .clear-btn.show { display: grid; }
 
   .view-tabs {
     display: inline-flex; background: var(--bg-subtle);
-    border: 1px solid var(--border); border-radius: 999px; padding: 3px;
+    border: 1.5px solid var(--border); border-radius: 999px; padding: 3px;
   }
   .view-tab {
     border: none; background: transparent; color: var(--text-muted);
-    padding: 7px 14px; border-radius: 999px; font-size: 0.84rem;
-    font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.15s;
+    padding: 8px 15px; min-height: 40px; border-radius: 999px;
+    font-size: 0.92rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s;
   }
-  .view-tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); font-weight: 600; }
+  .view-tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
 
-  .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-toggle-btn {
+    background: var(--surface); color: var(--text);
+    border: 1.5px solid var(--border-strong); border-radius: 999px;
+    padding: 8px 15px; min-height: 44px; font-size: 0.92rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .filter-toggle-btn.open, .filter-toggle-btn.has-active {
+    border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
+  }
+  .filter-badge {
+    background: var(--accent); color: #fff; font-size: 0.78rem;
+    padding: 1px 7px; border-radius: 999px; font-weight: 700;
+  }
+
+  /* Collapsible Filter Panel */
+  .filter-drawer {
+    display: none;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    flex-direction: column;
+    gap: 12px;
+  }
+  .filter-drawer.open { display: flex; }
+  .drawer-section-label {
+    font-size: 0.88rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;
+  }
+  .year-pills { display: flex; gap: 7px; flex-wrap: wrap; }
   .pill {
-    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
-    border-radius: 999px; padding: 5px 12px; font-size: 0.82rem;
+    border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 7px 14px; min-height: 38px; font-size: 0.9rem; font-weight: 600;
     cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap;
   }
   .pill:hover { border-color: var(--accent); color: var(--accent); }
-  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 500; }
-  .filter-select {
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    border-radius: 999px; padding: 5px 12px; font-size: 0.82rem;
-    font-family: inherit; cursor: pointer; outline: none;
-  }
-  .filter-select:focus { border-color: var(--accent); }
+  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
   .toggle-label {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem;
-    color: var(--text-muted); cursor: pointer; user-select: none;
-    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+    display: inline-flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 600;
+    color: var(--text); cursor: pointer; user-select: none;
+    padding: 7px 14px; min-height: 40px; border-radius: 999px;
+    border: 1.5px solid var(--border-strong); background: var(--surface);
   }
-  .toggle-label input { accent-color: var(--accent); cursor: pointer; }
+  .toggle-label input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
 
-  /* Main Container */
-  .main { max-width: 1120px; margin: 0 auto; padding: 20px 20px 64px; }
-
-  /* Popular Topics */
-  .topics-bar {
-    margin-bottom: 18px; background: var(--surface);
-    border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px;
-  }
-  .topics-header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 8px; font-size: 0.82rem; color: var(--text-muted); font-weight: 600;
-  }
-  .topics-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .topics-list { display: flex; flex-wrap: wrap; gap: 7px; }
   .topic-chip {
-    background: var(--bg-subtle); color: var(--text-muted);
-    border: 1px solid transparent; border-radius: 999px;
-    padding: 3px 10px; font-size: 0.8rem; cursor: pointer;
-    transition: all 0.15s; font-family: inherit;
+    background: var(--bg-subtle); color: var(--text);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 13px; min-height: 36px; font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
   }
   .topic-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  .topic-chip.active { background: var(--accent); color: #fff; }
+  .topic-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* Main Container */
+  .main { max-width: 980px; margin: 0 auto; padding: 16px 20px 72px; }
 
   .results-bar {
     display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 10px; margin-bottom: 14px; font-size: 0.86rem; color: var(--text-muted);
+    flex-wrap: wrap; gap: 10px; margin-bottom: 14px; font-size: 0.92rem; color: var(--text-muted);
   }
   .results-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .reset-link {
     background: none; border: none; color: var(--accent); cursor: pointer;
-    font-size: 0.84rem; text-decoration: underline; font-family: inherit; padding: 0;
+    font-size: 0.92rem; font-weight: 600; text-decoration: underline; font-family: inherit; padding: 4px 2px;
   }
 
   /* Quote Cards */
-  .cards-grid { display: flex; flex-direction: column; gap: 14px; }
+  .cards-grid { display: flex; flex-direction: column; gap: 16px; }
   .quote-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px 20px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px;
     box-shadow: var(--shadow-sm); transition: border-color 0.15s, box-shadow 0.15s;
   }
   .quote-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
   .card-meta {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.82rem; color: var(--text-muted);
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.9rem; color: var(--text-muted);
   }
   .meta-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .badge {
-    display: inline-flex; align-items: center; padding: 2px 9px;
-    border-radius: 999px; font-size: 0.77rem; font-weight: 500;
+    display: inline-flex; align-items: center; padding: 4px 11px;
+    border-radius: 999px; font-size: 0.88rem; font-weight: 600;
   }
   .badge-date { background: var(--bg-subtle); color: var(--text); font-variant-numeric: tabular-nums; }
   .badge-speaker { background: var(--gold-soft); color: var(--gold); }
-  .badge-serial { color: var(--text-soft); font-size: 0.79rem; }
-  .talk-link-btn {
-    background: none; border: none; color: var(--accent); font-size: 0.82rem;
-    cursor: pointer; font-family: inherit; padding: 2px 6px; border-radius: 6px; transition: background 0.15s;
-  }
-  .talk-link-btn:hover { background: var(--accent-soft); }
+  .badge-serial { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
 
   .quote-body {
-    font-family: var(--font-serif); font-size: var(--quote-size);
-    line-height: 1.82; color: var(--text); white-space: pre-line; word-break: break-word;
+    font-family: var(--font-serif);
+    font-size: var(--quote-size);
+    line-height: 1.92;
+    color: var(--text);
+    white-space: pre-line;
+    word-break: break-word;
   }
   .quote-body.clamped {
     display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
   }
   .expand-btn {
-    margin-top: 6px; background: none; border: none; color: var(--accent);
-    font-size: 0.83rem; font-weight: 500; cursor: pointer; padding: 2px 0; font-family: inherit;
+    margin-top: 8px; background: var(--accent-soft); border: 1px solid var(--accent);
+    color: var(--accent); font-size: 0.92rem; font-weight: 700;
+    cursor: pointer; padding: 6px 14px; border-radius: 999px; min-height: 38px; font-family: inherit;
   }
-  .expand-btn:hover { text-decoration: underline; }
+  .expand-btn:hover { background: var(--accent); color: #fff; }
 
   /* Inline English Translation Box */
   .en-translation {
-    margin-top: 12px;
-    padding: 12px 15px;
-    background: var(--en-bg);
-    border: 1px solid var(--en-border);
-    border-left: 3px solid var(--en-accent);
-    border-radius: 8px;
-    font-family: var(--font-sans);
-    font-size: 0.94rem;
-    line-height: 1.72;
-    color: var(--text);
-    white-space: pre-line;
+    margin-top: 14px; padding: 14px 16px;
+    background: var(--en-bg); border: 1.5px solid var(--en-border);
+    border-left: 4px solid var(--en-accent); border-radius: 10px;
+    font-family: var(--font-sans); font-size: calc(var(--quote-size) * 0.88);
+    line-height: 1.78; color: var(--text); white-space: pre-line;
   }
   .en-trans-header {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 0.75rem; font-weight: 600; color: var(--en-accent);
-    margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+    font-size: 0.82rem; font-weight: 700; color: var(--en-accent);
+    margin-bottom: 6px; letter-spacing: 0.03em;
   }
 
-  mark { background: color-mix(in srgb, var(--gold) 32%, transparent); color: inherit; padding: 0 2px; border-radius: 3px; }
+  mark { background: color-mix(in srgb, var(--gold) 36%, transparent); color: inherit; padding: 0 3px; border-radius: 3px; }
 
-  .card-topics { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+  .card-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
   .mini-tag {
-    font-size: 0.75rem; color: var(--text-muted); background: var(--bg-subtle);
-    border: none; border-radius: 6px; padding: 2px 8px; cursor: pointer;
+    font-size: 0.86rem; font-weight: 500; color: var(--text-muted);
+    background: var(--bg-subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px 11px; cursor: pointer;
     font-family: inherit; transition: all 0.15s;
   }
-  .mini-tag:hover { background: var(--accent-soft); color: var(--accent); }
+  .mini-tag:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
+  /* Elder-friendly large action bar */
   .card-footer {
-    margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--border);
+    display: flex; flex-direction: column; gap: 10px;
   }
-  .yt-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .yt-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .yt-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--yt-soft); color: var(--yt);
-    border: 1px solid color-mix(in srgb, var(--yt) 25%, transparent);
-    border-radius: 999px; padding: 5px 12px; font-size: 0.81rem; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    background: var(--yt); color: #fff;
+    border: 1.5px solid var(--yt); border-radius: 12px;
+    padding: 10px 18px; min-height: 46px; font-size: 0.96rem; font-weight: 700;
     cursor: pointer; text-decoration: none; font-family: inherit; transition: all 0.15s;
+    box-shadow: var(--shadow-sm);
   }
-  .yt-btn:hover { background: var(--yt); color: #fff; }
+  .yt-btn:hover { filter: brightness(0.92); }
+  .yt-btn.part-btn { background: var(--yt-soft); color: var(--yt); }
+  .yt-btn.part-btn:hover { background: var(--yt); color: #fff; }
   .yt-ext {
     display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted);
-    font-size: 0.8rem; text-decoration: none; padding: 4px 8px; border-radius: 6px;
+    font-size: 0.9rem; font-weight: 600; text-decoration: none;
+    padding: 8px 12px; min-height: 42px; border-radius: 10px; border: 1px solid var(--border);
   }
-  .yt-ext:hover { color: var(--yt); background: var(--bg-subtle); }
-  .no-video { font-size: 0.79rem; color: var(--text-soft); font-style: italic; }
+  .yt-ext:hover { color: var(--yt); border-color: var(--yt); }
+  .no-video { font-size: 0.9rem; color: var(--text-soft); font-style: italic; }
 
-  .card-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .action-btn {
-    background: transparent; border: 1px solid var(--border); color: var(--text-muted);
-    border-radius: 999px; padding: 4px 11px; font-size: 0.79rem; cursor: pointer;
-    font-family: inherit; transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px;
+    background: var(--surface); border: 1.5px solid var(--border-strong); color: var(--text);
+    border-radius: 12px; padding: 9px 14px; min-height: 44px; font-size: 0.92rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
   }
   .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .action-btn.wa-btn { border-color: var(--wa); color: var(--wa); background: var(--wa-soft); }
+  .action-btn.wa-btn:hover { background: var(--wa); color: #fff; }
+  .action-btn.speak-btn.speaking { background: var(--gold); color: #fff; border-color: var(--gold); }
   .action-btn.translate-btn { border-color: var(--en-border); color: var(--en-accent); background: var(--en-bg); }
-  .action-btn.translate-btn:hover { background: var(--en-accent); color: #fff; border-color: var(--en-accent); }
-  .action-btn.translate-btn.active { background: var(--en-accent); color: #fff; border-color: var(--en-accent); }
+  .action-btn.translate-btn:hover, .action-btn.translate-btn.active { background: var(--en-accent); color: #fff; border-color: var(--en-accent); }
 
   /* Talk Directory Card */
   .talk-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow-sm); transition: all 0.15s;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); transition: all 0.15s;
   }
   .talk-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
   .talk-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .talk-title { font-family: var(--font-serif); font-size: 1.06rem; font-weight: 700; margin: 4px 0 2px; cursor: pointer; color: var(--text); }
+  .talk-title { font-family: var(--font-serif); font-size: 1.18rem; font-weight: 700; margin: 6px 0 4px; cursor: pointer; color: var(--text); }
   .talk-title:hover { color: var(--accent); }
-  .talk-title-en { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+  .talk-title-en { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 6px; }
 
   /* Load More */
   .load-more-wrap { text-align: center; margin-top: 24px; }
   .load-more-btn {
-    background: var(--surface); color: var(--accent); border: 1px solid var(--accent);
-    border-radius: 999px; padding: 10px 28px; font-size: 0.92rem; font-weight: 600;
-    cursor: pointer; font-family: inherit; transition: all 0.15s;
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 999px; padding: 13px 32px; min-height: 48px;
+    font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    box-shadow: var(--shadow-sm); transition: all 0.15s;
   }
-  .load-more-btn:hover { background: var(--accent); color: #fff; }
+  .load-more-btn:hover { background: var(--accent-hover); }
 
   .empty-state {
-    text-align: center; padding: 56px 20px; color: var(--text-muted);
-    background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius);
+    text-align: center; padding: 48px 20px; color: var(--text-muted);
+    background: var(--surface); border: 1.5px dashed var(--border-strong); border-radius: var(--radius);
+    font-size: 1rem;
   }
 
-  /* Modal */
+  /* Modal with clear Back button */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 11, 8, 0.72);
+    position: fixed; inset: 0; background: rgba(15, 11, 8, 0.76);
     backdrop-filter: blur(4px); z-index: 100; display: none;
     align-items: center; justify-content: center; padding: 16px;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px;
     width: 100%; max-width: 880px; max-height: 92vh;
     display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden;
   }
   .modal-header {
-    padding: 14px 20px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; border-bottom: 1.5px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg-subtle);
   }
-  .modal-title { font-family: var(--font-serif); font-size: 1.05rem; font-weight: 700; margin: 0; }
-  .modal-close {
-    background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text);
-    width: 34px; height: 34px; border-radius: 50%; font-size: 1.15rem;
-    cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+  .modal-back-btn {
+    background: var(--surface); border: 1.5px solid var(--border-strong); color: var(--text);
+    padding: 8px 16px; min-height: 44px; border-radius: 999px;
+    font-size: 0.96rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   }
-  .modal-close:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .modal-back-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .modal-title { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 700; margin: 0; line-height: 1.35; }
   .modal-body { padding: 18px 20px; overflow-y: auto; }
+
   .video-container {
     position: relative; width: 100%; aspect-ratio: 16 / 9;
     background: #000; border-radius: 10px; overflow: hidden;
   }
   .video-container iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .video-parts { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .video-note { font-size: 0.78rem; color: var(--text-soft); margin-top: 8px; }
+  .video-parts { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .video-note { font-size: 0.86rem; color: var(--text-muted); margin-top: 8px; }
   .modal-quote-context {
-    margin-top: 16px; padding: 14px 16px; background: var(--bg-subtle);
-    border-left: 3px solid var(--accent); border-radius: 8px;
-    font-family: var(--font-serif); font-size: 0.96rem; line-height: 1.75; white-space: pre-line;
+    margin-top: 14px; padding: 16px 18px; background: var(--bg-subtle);
+    border-left: 4px solid var(--accent); border-radius: 10px;
+    font-family: var(--font-serif); font-size: var(--quote-size); line-height: 1.88; white-space: pre-line;
   }
 
-  .talk-point-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .talk-point-item { padding: 16px 0; border-bottom: 1.5px solid var(--border); }
   .talk-point-item:last-child { border-bottom: none; }
   .talk-point-num {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 0.8rem; font-weight: 600; color: var(--accent); margin-bottom: 6px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-size: 0.9rem; font-weight: 700; color: var(--accent); margin-bottom: 8px;
+  }
+  .modal-footer-back {
+    margin-top: 20px; padding-top: 14px; border-top: 1.5px solid var(--border); text-align: center;
   }
 
-  /* Toast */
+  .back-top-btn {
+    position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--accent); color: #fff; border: none; box-shadow: var(--shadow-md);
+    font-size: 1.25rem; font-weight: 700; cursor: pointer; display: grid; place-items: center;
+    opacity: 0; pointer-events: none; transform: translateY(12px); transition: all 0.2s ease; z-index: 60;
+  }
+  .back-top-btn.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
   .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: #2B231D; color: #FAF6F0; padding: 10px 18px; border-radius: 999px;
-    font-size: 0.86rem; opacity: 0; pointer-events: none; transition: all 0.2s ease;
-    z-index: 200; box-shadow: var(--shadow-md);
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #1D1712; color: #FAF6F0; padding: 12px 22px; border-radius: 999px;
+    font-size: 0.94rem; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all 0.2s ease; z-index: 200; box-shadow: var(--shadow-md);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  .year-pills {
-    display: flex; gap: 6px; flex-wrap: wrap;
-  }
-  .back-top-btn {
-    position: fixed;
-    right: 16px;
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    box-shadow: var(--shadow-md);
-    font-size: 1.15rem;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(12px);
-    transition: all 0.2s ease;
-    z-index: 60;
-  }
-  .back-top-btn.show {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
-  }
-  .back-top-btn:hover { background: var(--accent-hover); }
-
-  .mobile-only-btn { display: none; }
   @media (max-width: 640px) {
-    .mobile-only-btn { display: inline; }
     .hero { padding: 14px 12px 12px; }
-    .brand { gap: 10px; }
-    .brand-mark { width: 38px; height: 38px; font-size: 1.2rem; border-radius: 10px; }
-    .brand h1 { font-size: 1.18rem; }
-    .brand .sub { font-size: 0.78rem; line-height: 1.4; }
-    .topbar { flex-direction: column; gap: 10px; }
-    .top-actions { width: 100%; gap: 6px; }
-    .top-actions .icon-btn { padding: 6px 10px; font-size: 0.78rem; min-height: 34px; }
-    .lang-btn { padding: 5px 9px; font-size: 0.76rem; }
-    .stats-row { margin-top: 10px; gap: 8px 14px; font-size: 0.78rem; }
+    .brand-mark { width: 40px; height: 40px; font-size: 1.28rem; }
+    .brand h1 { font-size: 1.26rem; }
+    .brand .sub { font-size: 0.84rem; }
+    .topbar { flex-direction: column; align-items: stretch; gap: 10px; }
+    .top-actions { gap: 6px; }
+    .top-actions .icon-btn { padding: 7px 12px; min-height: 40px; font-size: 0.88rem; }
+    .lang-btn { padding: 5px 10px; font-size: 0.84rem; }
+    .stats-row { margin-top: 10px; gap: 6px 12px; font-size: 0.85rem; }
 
-    /* Compact sticky bar on phones */
     .controls-wrap { padding: 8px 12px; }
-    .controls { gap: 7px; }
-    .search-row { gap: 7px; }
+    .controls { gap: 8px; }
     .search-box { flex: 1 1 100%; }
-    /* 16px prevents iOS Safari auto-zoom on input focus */
-    .search-box input { font-size: 16px; padding: 9px 36px 9px 36px; }
-    .view-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
-    .view-tab { text-align: center; padding: 7px 8px; font-size: 0.82rem; }
+    .search-box input { font-size: 16px; min-height: 44px; padding: 10px 38px 10px 38px; }
+    .view-tabs { flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
+    .view-tab { text-align: center; padding: 8px 6px; font-size: 0.88rem; }
+    .filter-toggle-btn { padding: 8px 12px; font-size: 0.88rem; }
 
-    /* Horizontal swipeable year pills + compact filter row */
-    .filter-row { gap: 6px; }
     .year-pills {
-      width: 100%;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding-bottom: 2px;
+      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; padding-bottom: 2px;
     }
     .year-pills::-webkit-scrollbar { display: none; }
-    .pill { padding: 6px 12px; min-height: 32px; flex-shrink: 0; }
-    .filter-select { flex: 1 1 140px; min-height: 34px; font-size: 0.82rem; }
-    .toggle-label { min-height: 34px; padding: 4px 10px; }
 
-    /* Single-row swipeable topics on mobile with expand toggle */
-    .main { padding: 12px 12px 56px; }
-    .topics-bar { padding: 10px 12px; margin-bottom: 12px; }
-    .topics-list.mobile-compact {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-    .topics-list.mobile-compact::-webkit-scrollbar { display: none; }
-    .topics-list.mobile-compact .topic-chip { flex-shrink: 0; padding: 5px 11px; }
+    .main { padding: 12px 12px 64px; }
+    .quote-card, .talk-card { padding: 16px 14px; border-radius: 14px; }
+    .yt-btn { flex: 1 1 auto; }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .card-actions .action-btn { width: 100%; padding: 9px 10px; font-size: 0.88rem; }
+    .load-more-btn { width: 100%; }
 
-    .results-bar { font-size: 0.8rem; gap: 6px; margin-bottom: 10px; }
-    .quote-card, .talk-card { padding: 14px 13px; border-radius: 12px; }
-    .quote-body { line-height: 1.78; }
-    .card-meta { gap: 6px; margin-bottom: 8px; }
-    .card-footer {
-      margin-top: 12px;
-      padding-top: 10px;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 8px;
-    }
-    .yt-group { width: 100%; }
-    .yt-btn { min-height: 36px; padding: 6px 13px; font-size: 0.82rem; }
-    .card-actions { width: 100%; justify-content: flex-end; }
-    .action-btn { min-height: 34px; padding: 5px 12px; font-size: 0.8rem; }
-    .load-more-btn { width: 100%; padding: 12px 20px; }
-
-    /* Bottom-sheet full-width modals on phones */
     .modal-backdrop { padding: 0; align-items: flex-end; }
     .modal {
-      max-width: 100%;
-      max-height: 94dvh;
-      border-radius: 16px 16px 0 0;
-      border-left: none;
-      border-right: none;
-      border-bottom: none;
+      max-width: 100%; max-height: 95dvh;
+      border-radius: 18px 18px 0 0; border-left: none; border-right: none; border-bottom: none;
     }
-    .modal-header { padding: 12px 14px; }
-    .modal-title { font-size: 0.96rem; }
-    .modal-close { width: 38px; height: 38px; }
-    .modal-body { padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px)); }
-    .video-container { border-radius: 8px; }
+    .modal-header { padding: 10px 12px; }
+    .modal-title { font-size: 1rem; }
+    .modal-body { padding: 14px 14px calc(22px + env(safe-area-inset-bottom, 0px)); }
   }
 </style>
 </head>
@@ -525,17 +500,18 @@
         <div class="brand-mark" aria-hidden="true">法</div>
         <div>
           <h1 id="siteTitle">文殊精舍法語庫 · Dharma Quote Library</h1>
-          <div class="sub" id="siteSub">馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與影片連結 · Manjusri Vihara Penang (2020–2026)</div>
+          <div class="sub" id="siteSub">馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與影片</div>
         </div>
       </div>
       <div class="top-actions">
         <div class="lang-switch" role="group" aria-label="Language mode">
-          <button class="lang-btn active" data-lang="both">🌐 中英 · Bilingual</button>
+          <button class="lang-btn active" data-lang="both">🌐 中英</button>
           <button class="lang-btn" data-lang="zh">中文</button>
           <button class="lang-btn" data-lang="en">English</button>
         </div>
-        <button class="icon-btn primary" id="randomBtn" title="隨緣閱讀一則法語 / Serendipitous Dharma Quote">🪷 随缘</button>
-        <button class="icon-btn" id="themeBtn" title="切換日夜間模式 / Toggle Theme">🌙 Dark</button>
+        <button class="icon-btn primary" id="randomBtn" title="隨緣閱讀一則法語">🪷 随缘</button>
+        <button class="icon-btn" id="largeTextBtn" title="切換大字模式 / Toggle Large Text">🔍 大字 · Large</button>
+        <button class="icon-btn" id="themeBtn" title="切換日夜間模式 / Toggle Theme">🌙 夜禪</button>
       </div>
     </div>
     <div class="stats-row" id="statsRow"></div>
@@ -547,37 +523,44 @@
     <div class="search-row">
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="搜尋中文或英文主題 (如 金剛經 / Diamond Sutra / Mahakala)… / Search ZH or EN topics & quotes..." autocomplete="off" />
+        <input type="text" id="searchInput" placeholder="搜尋法語或主題 (如 金剛經 / 大黑天 / Diamond Sutra)…" autocomplete="off" />
         <button class="clear-btn" id="clearSearchBtn" aria-label="Clear search">✕</button>
       </div>
       <div class="view-tabs" role="tablist">
         <button class="view-tab active" data-view="quotes" role="tab">📜 法語 · Quotes</button>
         <button class="view-tab" data-view="talks" role="tab">📚 開示 · Talks</button>
       </div>
+      <button class="filter-toggle-btn" id="filterToggleBtn" aria-expanded="false">
+        <span>🎛️ 篩選 · Filter</span>
+        <span class="filter-badge" id="filterBadge" style="display:none;">0</span>
+        <span id="filterArrow">▾</span>
+      </button>
     </div>
-    <div class="filter-row">
-      <div id="yearPills" class="year-pills"></div>
-      <label class="toggle-label">
-        <input type="checkbox" id="onlyVideoCheck" />
-        <span id="onlyVideoLabel">▶ 有影片 · With Video</span>
-      </label>
+
+    <!-- Collapsible Filter Drawer (closed by default so first quote shows right away!) -->
+    <div class="filter-drawer" id="filterDrawer">
+      <div>
+        <div class="drawer-section-label" id="yearLabel">📅 年份 · Year</div>
+        <div id="yearPills" class="year-pills"></div>
+      </div>
+      <div>
+        <label class="toggle-label">
+          <input type="checkbox" id="onlyVideoCheck" />
+          <span id="onlyVideoLabel">▶ 僅顯示有 YouTube 影片 · With Video Only</span>
+        </label>
+      </div>
+      <div>
+        <div class="drawer-section-label" id="topicsLabel">🏷️ 熱門主題 · Popular Topics</div>
+        <div class="topics-list" id="topicsList"></div>
+      </div>
     </div>
   </div>
 </div>
 
 <main class="main">
-  <section class="topics-bar">
-    <div class="topics-header">
-      <span id="topicsLabel">🏷️ 熱門主題 · Popular Topics</span>
-      <button class="reset-link mobile-only-btn" id="toggleTopicsWrapBtn" style="font-size:0.78rem;">展開全部 · Expand ▾</button>
-    </div>
-    <div class="topics-list mobile-compact" id="topicsList"></div>
-  </section>
-
   <div class="results-bar">
     <div id="resultsCount"></div>
     <div class="results-actions">
-      <button class="action-btn translate-btn" id="translateVisibleBtn" title="Translate currently displayed quotes to English">🌐 翻譯本頁法語 · Translate Visible</button>
       <button class="reset-link" id="resetFiltersBtn" style="display:none;">重設篩選 · Reset</button>
     </div>
   </div>
@@ -585,7 +568,7 @@
   <div class="cards-grid" id="cardsContainer"></div>
 
   <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
-    <button class="load-more-btn" id="loadMoreBtn">載入更多 · Load More</button>
+    <button class="load-more-btn" id="loadMoreBtn">載入更多法語 · Load More</button>
   </div>
 </main>
 
@@ -593,8 +576,8 @@
 <div class="modal-backdrop" id="videoModal" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="modal-header">
+      <button class="modal-back-btn" id="closeVideoModal">← 返回 · Back</button>
       <h2 class="modal-title" id="videoModalTitle">開示影片 · Dharma Talk Video</h2>
-      <button class="modal-close" id="closeVideoModal" aria-label="Close">✕</button>
     </div>
     <div class="modal-body">
       <div class="video-container">
@@ -602,12 +585,13 @@
       </div>
       <div class="video-parts">
         <div class="yt-group" id="modalPartsGroup"></div>
-        <a class="yt-btn" id="modalExternalYt" href="#" target="_blank" rel="noopener noreferrer">↗ Open on YouTube</a>
+        <a class="yt-btn" id="modalExternalYt" href="#" target="_blank" rel="noopener noreferrer">↗ 在 YouTube 觀看 · Open YouTube</a>
       </div>
-      <div class="video-note">💡 若無法嵌入播放，請點擊右側「Open on YouTube」。 If embedded playback is restricted, click "Open on YouTube".</div>
+      <div class="video-note">💡 若無法直接播放，請點上方「在 YouTube 觀看」。</div>
       <div id="modalQuoteWrap" style="display:none;">
-        <div style="display:flex;justify-content:flex-end;margin-top:12px;">
-          <button class="action-btn translate-btn" id="modalTranslateBtn">🌐 Translate to English</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+          <button class="action-btn speak-btn" id="modalSpeakBtn">🔊 朗讀 · Listen</button>
+          <button class="action-btn translate-btn" id="modalTranslateBtn">🌐 翻譯英文 · EN</button>
         </div>
         <div class="modal-quote-context" id="modalQuoteContext"></div>
         <div class="en-translation" id="modalQuoteEn" style="display:none;"></div>
@@ -620,11 +604,11 @@
 <div class="modal-backdrop" id="talkModal" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="modal-header">
+      <button class="modal-back-btn" id="closeTalkModal">← 返回 · Back</button>
       <div>
         <h2 class="modal-title" id="talkModalTitle"></h2>
-        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;" id="talkModalMeta"></div>
+        <div style="font-size:0.86rem;color:var(--text-muted);margin-top:2px;" id="talkModalMeta"></div>
       </div>
-      <button class="modal-close" id="closeTalkModal" aria-label="Close">✕</button>
     </div>
     <div class="modal-body" id="talkModalBody"></div>
   </div>
@@ -646,7 +630,7 @@
     QUOTES_BY_TALK.get(q.talkId).push(q);
   }
 
-  // Translation cache (persisted in sessionStorage too)
+  // Translation cache
   const TRANS_CACHE = new Map();
   try {
     const saved = JSON.parse(sessionStorage.getItem('dharma_en_cache') || '{}');
@@ -655,16 +639,13 @@
   function saveCache() {
     try {
       const obj = {};
-      let count = 0;
-      for (const [k, v] of TRANS_CACHE.entries()) {
-        if (++count > 250) break;
-        obj[k] = v;
-      }
+      let c = 0;
+      for (const [k, v] of TRANS_CACHE.entries()) { if (++c > 250) break; obj[k] = v; }
       sessionStorage.setItem('dharma_en_cache', JSON.stringify(obj));
     } catch(_) {}
   }
 
-  // Precompute bilingual searchable string (ZH + EN)
+  // Precompute bilingual search text
   for (const t of DATA.talks) {
     const topicsEn = t.topics.map(tp => TOPIC_EN[tp] || '').join(' ');
     t._search = (t.date + ' ' + t.serial + ' ' + t.title + ' ' + (t.titleEn || '') + ' ' + t.topics.join(' ') + ' ' + topicsEn + ' ' + t.videos.map(v => v.title).join(' ')).toLowerCase();
@@ -675,28 +656,32 @@
   }
 
   const state = {
-    lang: 'both', // 'both' | 'zh' | 'en'
+    lang: 'both',
     view: 'quotes',
     query: '',
     year: 'all',
     topic: '',
     onlyVideo: false,
-    pageSize: 30,
-    shown: 30,
+    pageSize: 25,
+    shown: 25,
     activeModalQuoteId: null,
+    speakingId: null,
   };
 
   // DOM refs
   const statsRow = document.getElementById('statsRow');
   const searchInput = document.getElementById('searchInput');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
+  const filterToggleBtn = document.getElementById('filterToggleBtn');
+  const filterDrawer = document.getElementById('filterDrawer');
+  const filterBadge = document.getElementById('filterBadge');
+  const filterArrow = document.getElementById('filterArrow');
   const yearPills = document.getElementById('yearPills');
   const onlyVideoCheck = document.getElementById('onlyVideoCheck');
   const onlyVideoLabel = document.getElementById('onlyVideoLabel');
   const topicsList = document.getElementById('topicsList');
   const resultsCount = document.getElementById('resultsCount');
   const resetFiltersBtn = document.getElementById('resetFiltersBtn');
-  const translateVisibleBtn = document.getElementById('translateVisibleBtn');
   const cardsContainer = document.getElementById('cardsContainer');
   const loadMoreWrap = document.getElementById('loadMoreWrap');
   const loadMoreBtn = document.getElementById('loadMoreBtn');
@@ -711,6 +696,7 @@
   const modalQuoteContext = document.getElementById('modalQuoteContext');
   const modalQuoteEn = document.getElementById('modalQuoteEn');
   const modalTranslateBtn = document.getElementById('modalTranslateBtn');
+  const modalSpeakBtn = document.getElementById('modalSpeakBtn');
 
   const talkModal = document.getElementById('talkModal');
   const talkModalTitle = document.getElementById('talkModalTitle');
@@ -721,7 +707,7 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
   }
 
   function escapeHtml(str) {
@@ -757,20 +743,55 @@
     return t.titleEn && t.titleEn !== t.title ? `${t.title} · ${t.titleEn}` : t.title;
   }
 
-  // Google Translate (gtx) with chunking & Buddhist terminology refinement
+  // ===== Read Aloud (Web Speech API) =====
+  function stopSpeaking() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    state.speakingId = null;
+    document.querySelectorAll('.speak-btn.speaking').forEach(b => {
+      b.classList.remove('speaking');
+      b.textContent = state.lang === 'en' ? '🔊 Listen' : '🔊 朗讀 · Listen';
+    });
+  }
+
+  function toggleSpeak(idKey, text, btnEl) {
+    if (!('speechSynthesis' in window)) {
+      showToast('此瀏覽器不支援語音朗讀 · Speech not supported');
+      return;
+    }
+    if (state.speakingId === idKey) {
+      stopSpeaking();
+      return;
+    }
+    stopSpeaking();
+    const utter = new SpeechSynthesisUtterance(text.replace(/•/g, ''));
+    utter.lang = 'zh-TW';
+    utter.rate = 0.92; // Gentle, comfortable pace for elders
+    const voices = window.speechSynthesis.getVoices();
+    const zhVoice = voices.find(v => /zh[-_](TW|HK|CN)/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+    if (zhVoice) utter.voice = zhVoice;
+
+    state.speakingId = idKey;
+    if (btnEl) {
+      btnEl.classList.add('speaking');
+      btnEl.textContent = state.lang === 'en' ? '⏹ Stop' : '⏹ 停止朗讀 · Stop';
+    }
+    utter.onend = () => { if (state.speakingId === idKey) stopSpeaking(); };
+    utter.onerror = () => { if (state.speakingId === idKey) stopSpeaking(); };
+    window.speechSynthesis.speak(utter);
+  }
+  window.addEventListener('beforeunload', stopSpeaking);
+
+  // ===== Google Translate (gtx) =====
   async function translateToEnglish(text, cacheKey) {
     if (cacheKey && TRANS_CACHE.has(cacheKey)) return TRANS_CACHE.get(cacheKey);
-    // Split into chunks <= 1200 chars at newline boundaries
     const lines = text.split('\n');
     const chunks = [];
     let cur = '';
     for (const line of lines) {
-      if ((cur + '\n' + line).length > 1200 && cur) {
-        chunks.push(cur);
-        cur = line;
-      } else {
-        cur = cur ? cur + '\n' + line : line;
-      }
+      if ((cur + '\n' + line).length > 1200 && cur) { chunks.push(cur); cur = line; }
+      else { cur = cur ? cur + '\n' + line : line; }
     }
     if (cur) chunks.push(cur);
 
@@ -780,20 +801,14 @@
       const resp = await fetch(url);
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const json = await resp.json();
-      const segs = (json && json[0]) ? json[0].map(s => s[0]).join('') : '';
-      results.push(segs);
+      results.push((json && json[0]) ? json[0].map(s => s[0]).join('') : '');
     }
-    let translated = results.join('\n').trim();
-    // Gentle Buddhist term cleanup
-    translated = translated
+    let translated = results.join('\n').trim()
       .replace(/\bGuru\b/gi, 'Master')
       .replace(/\bBodhi mind\b/gi, 'Bodhicitta')
       .replace(/\bkarma obstacles?\b/gi, 'karmic obstacles')
       .replace(/\bManjushri\b/gi, 'Manjusri');
-    if (cacheKey && translated) {
-      TRANS_CACHE.set(cacheKey, translated);
-      saveCache();
-    }
+    if (cacheKey && translated) { TRANS_CACHE.set(cacheKey, translated); saveCache(); }
     return translated;
   }
 
@@ -802,7 +817,7 @@
     return `
       <div class="en-trans-header">
         <span>🌐 English Translation</span>
-        <a href="${gtUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--en-accent);text-decoration:none;font-weight:500;">Google Translate ↗</a>
+        <a href="${gtUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--en-accent);text-decoration:none;">Google Translate ↗</a>
       </div>
       <div>${escapeHtml(enText)}</div>
     `;
@@ -811,61 +826,58 @@
   function renderEnError(originalText) {
     const gtUrl = 'https://translate.google.com/?sl=zh-TW&tl=en&text=' + encodeURIComponent(originalText.slice(0, 4500));
     return `
-      <div class="en-trans-header"><span>🌐 Translation unavailable directly (network blocked)</span></div>
-      <div><a href="${gtUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--en-accent);font-weight:600;">Click here to open in Google Translate ↗</a></div>
+      <div class="en-trans-header"><span>🌐 Direct translation blocked by network</span></div>
+      <div><a href="${gtUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--en-accent);font-weight:700;">Open in Google Translate ↗</a></div>
     `;
   }
 
-  // Count unique linked YouTube videos
+  // Unique linked YouTube videos count
   const uniqueLinkedVideos = new Set();
-  for (const t of DATA.talks) {
-    for (const v of (t.videos || [])) uniqueLinkedVideos.add(v.videoId);
-  }
+  for (const t of DATA.talks) for (const v of (t.videos || [])) uniqueLinkedVideos.add(v.videoId);
   const linkedVideoCount = uniqueLinkedVideos.size;
 
-  // Init stats & language-aware UI labels
   function renderStats() {
     const siteTitle = document.getElementById('siteTitle');
     const siteSub = document.getElementById('siteSub');
     const topicsLabel = document.getElementById('topicsLabel');
     if (state.lang === 'en') {
       siteTitle.textContent = 'Dharma Quote Library · Manjusri Vihara';
-      siteSub.textContent = 'Manjusri Vihara Penang (2020–2026) Complete Teachings & YouTube Archive';
-      searchInput.placeholder = 'Search topics or quotes (e.g. Diamond Sutra, Mahakala, Milarepa)...';
-      onlyVideoLabel.textContent = '▶ With Video Only';
+      siteSub.textContent = 'Manjusri Vihara Penang (2020–2026) Teachings & YouTube Videos';
+      searchInput.placeholder = 'Search quotes or topics (e.g. Diamond Sutra, Mahakala)...';
+      onlyVideoLabel.textContent = '▶ Show Only With YouTube Video';
       topicsLabel.textContent = '🏷️ Popular Topics';
       statsRow.innerHTML = `
-        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> Teaching Points</span>
-        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> Dharma Talks (2020–2026)</span>
-        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> Linked YouTube Videos (${DATA.stats.matchedTalks} talks)</span>
+        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> Quotes</span>
+        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> Talks</span>
+        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> YouTube Videos</span>
       `;
     } else if (state.lang === 'zh') {
       siteTitle.textContent = '文殊精舍法語庫';
-      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與 YouTube 影片庫';
-      searchInput.placeholder = '搜尋法語、經文、主題、日期或關鍵字（如 金剛經、大黑天、密勒日巴）…';
-      onlyVideoLabel.textContent = '▶ 僅顯示有影片';
+      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示與 YouTube 影片';
+      searchInput.placeholder = '搜尋法語、經文或主題（如 金剛經、大黑天、密勒日巴）…';
+      onlyVideoLabel.textContent = '▶ 僅顯示有 YouTube 影片';
       topicsLabel.textContent = '🏷️ 熱門主題';
       statsRow.innerHTML = `
-        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語要點</span>
-        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場佛法開示 (2020–2026)</span>
-        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> 部 YouTube 影片（對應 ${DATA.stats.matchedTalks} 場開示）</span>
+        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語</span>
+        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示</span>
+        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> 部 YouTube 影片</span>
       `;
     } else {
       siteTitle.textContent = '文殊精舍法語庫 · Dharma Quote Library';
-      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與影片連結 · Manjusri Vihara Penang (2020–2026)';
-      searchInput.placeholder = '搜尋中文或英文主題 (如 金剛經 / Diamond Sutra / Mahakala)… / Search ZH or EN topics & quotes...';
-      onlyVideoLabel.textContent = '▶ 有影片 · With Video';
+      siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與影片';
+      searchInput.placeholder = '搜尋法語或主題 (如 金剛經 / 大黑天 / Diamond Sutra)…';
+      onlyVideoLabel.textContent = '▶ 僅顯示有 YouTube 影片 · With Video Only';
       topicsLabel.textContent = '🏷️ 熱門主題 · Popular Topics';
       statsRow.innerHTML = `
-        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語要點 · Teaching Points</span>
+        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語 · Quotes</span>
         <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示 · Talks</span>
-        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> 部 YouTube 影片 · Linked Videos (${DATA.stats.matchedTalks} talks)</span>
+        <span class="stat-item">▶ <strong>${linkedVideoCount}</strong> 部影片 · Videos</span>
       `;
     }
   }
   renderStats();
 
-  // Init year pills
+  // Year pills
   const years = ['all', ...Array.from(new Set(DATA.talks.map(t => t.year))).sort((a,b) => b - a)];
   yearPills.innerHTML = years.map(y =>
     `<button class="pill${y === 'all' ? ' active' : ''}" data-year="${y}">${y === 'all' ? '全部 · All' : y}</button>`
@@ -887,9 +899,7 @@
         if (state.year !== 'all' && String(t.year) !== String(state.year)) return false;
         if (state.onlyVideo && (!t.videos || t.videos.length === 0)) return false;
         if (state.topic && !t.topics.includes(state.topic) && !q.text.includes(state.topic)) return false;
-        for (const term of terms) {
-          if (!q._search.includes(term)) return false;
-        }
+        for (const term of terms) if (!q._search.includes(term)) return false;
         return true;
       });
     } else {
@@ -900,54 +910,66 @@
         if (terms.length) {
           const qs = QUOTES_BY_TALK.get(t.id) || [];
           const hay = t._search + ' ' + qs.map(q => q.text.toLowerCase()).join(' ');
-          for (const term of terms) {
-            if (!hay.includes(term)) return false;
-          }
+          for (const term of terms) if (!hay.includes(term)) return false;
         }
         return true;
       });
     }
   }
 
+  function buildWhatsAppUrl(q, t) {
+    const enPart = TRANS_CACHE.has('q-' + q.id) ? `\n\n${TRANS_CACHE.get('q-' + q.id)}` : '';
+    const ytLine = t.videos.length ? `\n\n🎥 觀看開示影片：\n${t.videos[0].url}` : '';
+    const snippet = q.text.length > 750 ? q.text.slice(0, 750) + '…' : q.text;
+    const msg = `🪷 文殊精舍法語\n\n${snippet}${enPart}\n\n— ${q.speaker} (${t.date || t.year})${ytLine}`;
+    return 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+
   function renderVideoButtons(talk, quoteId) {
     if (!talk.videos || !talk.videos.length) {
-      return `<span class="no-video">${state.lang === 'en' ? 'No linked video' : '暫無對應影片 · No video'}</span>`;
+      return `<span class="no-video">${state.lang === 'en' ? 'No linked video' : '暫無對應影片'}</span>`;
     }
     const btns = talk.videos.map((v, idx) => {
-      const label = talk.videos.length > 1
-        ? (v.part ? `▶ Part ${v.part}` : `▶ Video ${idx + 1}`)
-        : (state.lang === 'en' ? '▶ Watch Video' : state.lang === 'zh' ? '▶ 觀看影片' : '▶ 觀看影片 · Watch');
-      return `<button class="yt-btn" data-play-talk="${talk.id}" data-play-idx="${idx}" data-quote-id="${quoteId || ''}" title="${escapeHtml(v.title)}">${label}</button>`;
+      const isMulti = talk.videos.length > 1;
+      const label = isMulti
+        ? (v.part ? `▶ 觀看 Part ${v.part}` : `▶ 觀看影片 ${idx + 1}`)
+        : (state.lang === 'en' ? '▶ Watch Dharma Video' : state.lang === 'zh' ? '▶ 觀看上師開示影片' : '▶ 觀看開示影片 · Watch Video');
+      return `<button class="yt-btn${isMulti && idx > 0 ? ' part-btn' : ''}" data-play-talk="${talk.id}" data-play-idx="${idx}" data-quote-id="${quoteId || ''}" title="${escapeHtml(v.title)}">${label}</button>`;
     }).join('');
-    return `${btns}<a class="yt-ext" href="${talk.videos[0].url}" target="_blank" rel="noopener noreferrer" title="Open on YouTube">↗ YouTube</a>`;
+    return `${btns}<a class="yt-ext" href="${talk.videos[0].url}" target="_blank" rel="noopener noreferrer">↗ YouTube</a>`;
   }
 
   function renderQuoteCard(q) {
     const t = TALK_MAP.get(q.talkId);
-    const isLong = q.text.length > 340 || (q.text.match(/\n/g) || []).length > 5;
-    const topicsHtml = t.topics.slice(0, 8).map(tp =>
-      `<button class="mini-tag" data-topic="${escapeHtml(tp)}">#${escapeHtml(fmtTopic(tp))}</button>`
+    const isLong = q.text.length > 320 || (q.text.match(/\n/g) || []).length > 5;
+    // Keep at most 3 clean tags for elder readability
+    const topicsHtml = t.topics.slice(0, 3).map(tp =>
+      `<button class="mini-tag" data-topic="${escapeHtml(tp)}">${escapeHtml(fmtTopic(tp))}</button>`
     ).join('');
     const cachedEn = TRANS_CACHE.get('q-' + q.id);
+    const isSpeaking = state.speakingId === ('q-' + q.id);
+    const waUrl = buildWhatsAppUrl(q, t);
+
     return `
       <article class="quote-card" data-qid="${q.id}">
         <div class="card-meta">
           <div class="meta-left">
             <span class="badge badge-date">📅 ${t.date || t.year}</span>
             <span class="badge badge-speaker">${escapeHtml(fmtSpeaker(q.speaker))}</span>
-            <span class="badge-serial">${t.serial ? '(' + escapeHtml(t.serial) + ') ' : ''}${escapeHtml(fmtTalkTitle(t))} · #${q.pointNum}</span>
+            <span class="badge-serial">${escapeHtml(fmtTalkTitle(t))}</span>
           </div>
-          <button class="talk-link-btn" data-open-talk="${t.id}">📖 ${state.lang === 'en' ? `Full Talk (${t.pointCount})` : `完整開示 (${t.pointCount}) · Full Talk`}</button>
         </div>
         <div class="quote-body${isLong ? ' clamped' : ''}" id="qb-${q.id}">${highlightText(q.text, state.query)}</div>
-        ${isLong ? `<button class="expand-btn" data-expand="${q.id}">${state.lang === 'en' ? 'Read more ▾' : '展開全文 · Read more ▾'}</button>` : ''}
+        ${isLong ? `<button class="expand-btn" data-expand="${q.id}">${state.lang === 'en' ? 'Read full quote ▾' : '展開全文 · Read more ▾'}</button>` : ''}
         <div class="en-translation" id="en-${q.id}" style="display:${cachedEn ? 'block' : 'none'};">${cachedEn ? renderEnBox(cachedEn, q.text) : ''}</div>
         ${topicsHtml ? `<div class="card-topics">${topicsHtml}</div>` : ''}
         <div class="card-footer">
           <div class="yt-group">${renderVideoButtons(t, q.id)}</div>
           <div class="card-actions">
-            <button class="action-btn translate-btn${cachedEn ? ' active' : ''}" data-translate-quote="${q.id}">🌐 ${cachedEn ? 'Hide EN' : (state.lang === 'en' ? 'Translate EN' : '翻譯英文 · EN')}</button>
-            <button class="action-btn" data-copy-quote="${q.id}">📋 ${state.lang === 'en' ? 'Copy' : '複製 · Copy'}</button>
+            <button class="action-btn speak-btn${isSpeaking ? ' speaking' : ''}" data-speak-quote="${q.id}">${isSpeaking ? '⏹ 停止朗讀 · Stop' : (state.lang === 'en' ? '🔊 Listen' : '🔊 朗讀 · Listen')}</button>
+            <a class="action-btn wa-btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">💬 ${state.lang === 'en' ? 'Share WhatsApp' : '分享 WhatsApp'}</a>
+            <button class="action-btn translate-btn${cachedEn ? ' active' : ''}" data-translate-quote="${q.id}">🌐 ${cachedEn ? '隱藏英文' : (state.lang === 'en' ? 'Translate EN' : '翻譯英文 · EN')}</button>
+            <button class="action-btn" data-open-talk="${t.id}">📖 ${state.lang === 'en' ? `Full Talk (${t.pointCount})` : `完整開示 (${t.pointCount})`}</button>
           </div>
         </div>
       </article>
@@ -955,8 +977,8 @@
   }
 
   function renderTalkCard(t) {
-    const topicsHtml = t.topics.slice(0, 14).map(tp =>
-      `<button class="mini-tag" data-topic="${escapeHtml(tp)}">#${escapeHtml(fmtTopic(tp))}</button>`
+    const topicsHtml = t.topics.slice(0, 5).map(tp =>
+      `<button class="mini-tag" data-topic="${escapeHtml(tp)}">${escapeHtml(fmtTopic(tp))}</button>`
     ).join('');
     return `
       <article class="talk-card">
@@ -964,13 +986,12 @@
           <div>
             <div class="meta-left">
               <span class="badge badge-date">📅 ${t.date || t.year}</span>
-              ${t.serial ? `<span class="badge-serial">(${escapeHtml(t.serial)})</span>` : ''}
-              <span class="badge badge-speaker">${t.pointCount} ${state.lang === 'en' ? 'points' : '則要點 · points'}</span>
+              <span class="badge badge-speaker">${t.pointCount} ${state.lang === 'en' ? 'quotes' : '則法語'}</span>
             </div>
             <h3 class="talk-title" data-open-talk="${t.id}">${highlightText(state.lang === 'en' ? t.titleEn : t.title, state.query)}</h3>
             ${state.lang === 'both' && t.titleEn && t.titleEn !== t.title ? `<div class="talk-title-en">${highlightText(t.titleEn, state.query)}</div>` : ''}
           </div>
-          <button class="icon-btn" data-open-talk="${t.id}">📖 ${state.lang === 'en' ? 'Read Talk' : '閱讀筆記 · Read'}</button>
+          <button class="action-btn" data-open-talk="${t.id}">📖 ${state.lang === 'en' ? 'Read Talk' : '閱讀整場開示'}</button>
         </div>
         ${topicsHtml ? `<div class="card-topics">${topicsHtml}</div>` : ''}
         <div class="card-footer">
@@ -980,26 +1001,37 @@
     `;
   }
 
+  function updateFilterBadge() {
+    let activeCount = 0;
+    if (state.year !== 'all') activeCount++;
+    if (state.topic) activeCount++;
+    if (state.onlyVideo) activeCount++;
+    filterBadge.textContent = activeCount;
+    filterBadge.style.display = activeCount > 0 ? 'inline' : 'none';
+    filterToggleBtn.classList.toggle('has-active', activeCount > 0);
+  }
+
   function render(resetShown = true) {
     if (resetShown) state.shown = state.pageSize;
     computeFiltered();
+    updateFilterBadge();
 
     const hasFilters = state.query || state.year !== 'all' || state.topic || state.onlyVideo;
     resetFiltersBtn.style.display = hasFilters ? 'inline' : 'none';
-    translateVisibleBtn.style.display = state.view === 'quotes' && filteredItems.length ? 'inline-flex' : 'none';
     clearSearchBtn.classList.toggle('show', Boolean(state.query));
 
     const total = filteredItems.length;
     const showing = Math.min(state.shown, total);
     const unitZh = state.view === 'quotes' ? '則法語' : '場開示';
-    const unitEn = state.view === 'quotes' ? 'teaching points' : 'talks';
+    const unitEn = state.view === 'quotes' ? 'quotes' : 'talks';
     resultsCount.innerHTML = (state.lang === 'en'
       ? `Showing <strong>${showing.toLocaleString()}</strong> of <strong>${total.toLocaleString()}</strong> ${unitEn}`
-      : `顯示 <strong>${showing.toLocaleString()}</strong> / <strong>${total.toLocaleString()}</strong> ${unitZh} · Showing <strong>${showing.toLocaleString()}</strong> of <strong>${total.toLocaleString()}</strong> ${unitEn}`)
+      : `顯示 <strong>${showing.toLocaleString()}</strong> / <strong>${total.toLocaleString()}</strong> ${unitZh}`)
+      + (state.year !== 'all' ? ` &nbsp;|&nbsp; 📅 <strong>${state.year}</strong>` : '')
       + (state.topic ? ` &nbsp;|&nbsp; 🏷️ <strong>${escapeHtml(fmtTopic(state.topic))}</strong>` : '');
 
     if (!total) {
-      cardsContainer.innerHTML = `<div class="empty-state">找不到符合條件的內容 · No matching results.<br/><br/><button class="icon-btn" id="emptyResetBtn">重設篩選 · Reset Filters</button></div>`;
+      cardsContainer.innerHTML = `<div class="empty-state">找不到符合條件的法語 · No matching results.<br/><br/><button class="icon-btn primary" id="emptyResetBtn">重設篩選 · Reset Filters</button></div>`;
       loadMoreWrap.style.display = 'none';
       return;
     }
@@ -1014,67 +1046,43 @@
       const rem = total - state.shown;
       loadMoreBtn.textContent = state.lang === 'en'
         ? `Load More (${rem.toLocaleString()} remaining)`
-        : `載入更多 · Load More (${rem.toLocaleString()} remaining)`;
+        : `載入更多 · Load More（還有 ${rem.toLocaleString()} 則）`;
     } else {
       loadMoreWrap.style.display = 'none';
     }
   }
 
-  // Handle single quote translation click
   async function handleTranslateQuote(qid, btnEl, boxEl) {
     const q = DATA.quotes.find(x => String(x.id) === String(qid));
     if (!q || !boxEl) return;
     if (boxEl.style.display === 'block' && TRANS_CACHE.has('q-' + q.id)) {
       boxEl.style.display = 'none';
-      if (btnEl) {
-        btnEl.classList.remove('active');
-        btnEl.textContent = state.lang === 'en' ? '🌐 Translate EN' : '🌐 翻譯英文 · EN';
-      }
+      if (btnEl) { btnEl.classList.remove('active'); btnEl.textContent = state.lang === 'en' ? '🌐 Translate EN' : '🌐 翻譯英文 · EN'; }
       return;
     }
     boxEl.style.display = 'block';
     if (TRANS_CACHE.has('q-' + q.id)) {
       boxEl.innerHTML = renderEnBox(TRANS_CACHE.get('q-' + q.id), q.text);
-      if (btnEl) { btnEl.classList.add('active'); btnEl.textContent = '🌐 Hide EN'; }
+      if (btnEl) { btnEl.classList.add('active'); btnEl.textContent = '🌐 隱藏英文'; }
       return;
     }
-    boxEl.innerHTML = `<div class="en-trans-header"><span>🌐 Translating to English…</span></div>`;
-    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ Translating…'; }
+    boxEl.innerHTML = `<div class="en-trans-header"><span>🌐 正在翻譯成英文 · Translating…</span></div>`;
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ 翻譯中…'; }
     try {
       const en = await translateToEnglish(q.text, 'q-' + q.id);
       boxEl.innerHTML = renderEnBox(en, q.text);
-      if (btnEl) { btnEl.classList.add('active'); btnEl.textContent = '🌐 Hide EN'; }
+      if (btnEl) { btnEl.classList.add('active'); btnEl.textContent = '🌐 隱藏英文'; }
     } catch (err) {
       boxEl.innerHTML = renderEnError(q.text);
-      if (btnEl) { btnEl.textContent = '🌐 Retry EN'; }
+      if (btnEl) { btnEl.textContent = '🌐 重試 · Retry'; }
     } finally {
       if (btnEl) btnEl.disabled = false;
     }
   }
 
-  // Translate currently visible quotes (up to 15 at a time to be polite to API)
-  translateVisibleBtn.addEventListener('click', async () => {
-    const visibleCards = Array.from(cardsContainer.querySelectorAll('.quote-card')).slice(0, 15);
-    if (!visibleCards.length) return;
-    translateVisibleBtn.disabled = true;
-    translateVisibleBtn.textContent = '⏳ Translating…';
-    let done = 0;
-    for (const card of visibleCards) {
-      const qid = card.dataset.qid;
-      const box = document.getElementById('en-' + qid);
-      const btn = card.querySelector('[data-translate-quote]');
-      if (box && box.style.display !== 'block') {
-        await handleTranslateQuote(qid, btn, box);
-        done++;
-      }
-    }
-    translateVisibleBtn.disabled = false;
-    translateVisibleBtn.textContent = '🌐 翻譯本頁法語 · Translate Visible';
-    showToast(done ? `Translated ${done} quotes to English` : 'Visible quotes are already translated');
-  });
-
-  // Open YouTube Modal
+  // Video Modal
   function openVideoModal(talkId, vidIdx, quoteId) {
+    stopSpeaking();
     const t = TALK_MAP.get(talkId);
     if (!t || !t.videos.length) return;
     const v = t.videos[vidIdx] || t.videos[0];
@@ -1084,10 +1092,10 @@
 
     if (t.videos.length > 1) {
       modalPartsGroup.innerHTML = t.videos.map((mv, i) =>
-        `<button class="pill${i === vidIdx ? ' active' : ''}" data-switch-talk="${t.id}" data-switch-idx="${i}" data-quote-id="${quoteId || ''}">${mv.part ? 'Part ' + mv.part : 'Video ' + (i+1)}</button>`
+        `<button class="pill${i === vidIdx ? ' active' : ''}" data-switch-talk="${t.id}" data-switch-idx="${i}" data-quote-id="${quoteId || ''}">${mv.part ? 'Part ' + mv.part : '影片 ' + (i+1)}</button>`
       ).join('');
     } else {
-      modalPartsGroup.innerHTML = `<span style="font-size:0.82rem;color:var(--text-muted);">📅 ${t.date || t.year} · ${escapeHtml(fmtTalkTitle(t))}</span>`;
+      modalPartsGroup.innerHTML = `<span style="font-size:0.9rem;color:var(--text-muted);">📅 ${t.date || t.year} · ${escapeHtml(fmtTalkTitle(t))}</span>`;
     }
 
     state.activeModalQuoteId = quoteId || null;
@@ -1101,11 +1109,11 @@
           modalQuoteEn.innerHTML = renderEnBox(cached, q.text);
           modalQuoteEn.style.display = 'block';
           modalTranslateBtn.classList.add('active');
-          modalTranslateBtn.textContent = '🌐 Hide EN';
+          modalTranslateBtn.textContent = '🌐 隱藏英文';
         } else {
           modalQuoteEn.style.display = 'none';
           modalTranslateBtn.classList.remove('active');
-          modalTranslateBtn.textContent = '🌐 Translate to English';
+          modalTranslateBtn.textContent = '🌐 翻譯英文 · EN';
         }
       } else {
         modalQuoteWrap.style.display = 'none';
@@ -1118,31 +1126,32 @@
   }
 
   modalTranslateBtn.addEventListener('click', () => {
-    if (state.activeModalQuoteId) {
-      handleTranslateQuote(state.activeModalQuoteId, modalTranslateBtn, modalQuoteEn);
-    }
+    if (state.activeModalQuoteId) handleTranslateQuote(state.activeModalQuoteId, modalTranslateBtn, modalQuoteEn);
+  });
+  modalSpeakBtn.addEventListener('click', () => {
+    if (!state.activeModalQuoteId) return;
+    const q = DATA.quotes.find(x => String(x.id) === String(state.activeModalQuoteId));
+    if (q) toggleSpeak('modal-' + q.id, q.text, modalSpeakBtn);
   });
 
   function closeVideoModal() {
+    stopSpeaking();
     videoModal.classList.remove('open');
     ytIframe.src = '';
     if (!talkModal.classList.contains('open')) document.body.style.overflow = '';
   }
 
-  // Open Full Talk Modal
+  // Full Talk Modal
   function openTalkModal(talkId) {
+    stopSpeaking();
     const t = TALK_MAP.get(talkId);
     if (!t) return;
     const qs = QUOTES_BY_TALK.get(talkId) || [];
-    talkModalTitle.textContent = `${t.serial ? '(' + t.serial + ') ' : ''}${fmtTalkTitle(t)}`;
-    talkModalMeta.textContent = `📅 ${t.date || t.year} · ${qs.length} teaching points · ${t.videos.length} linked video(s)`;
+    talkModalTitle.textContent = fmtTalkTitle(t);
+    talkModalMeta.textContent = `📅 ${t.date || t.year} · ${qs.length} 則法語 · ${t.videos.length} 部影片`;
 
     const vidsHtml = t.videos.length
-      ? `<div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);"><div class="yt-group">${renderVideoButtons(t, '')}</div></div>`
-      : '';
-
-    const topicsHtml = t.topics.length
-      ? `<div class="card-topics" style="margin-top:0;margin-bottom:14px;">${t.topics.map(tp => `<span class="mini-tag" style="cursor:default;">#${escapeHtml(fmtTopic(tp))}</span>`).join('')}</div>`
+      ? `<div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1.5px solid var(--border);"><div class="yt-group">${renderVideoButtons(t, '')}</div></div>`
       : '';
 
     const ptsHtml = qs.map(q => {
@@ -1150,8 +1159,11 @@
       return `
         <div class="talk-point-item">
           <div class="talk-point-num">
-            <span>#${q.pointNum} &nbsp; <span class="badge badge-speaker">${escapeHtml(fmtSpeaker(q.speaker))}</span></span>
-            <button class="action-btn translate-btn${cached ? ' active' : ''}" data-modal-translate="${q.id}">🌐 ${cached ? 'Hide EN' : 'Translate EN'}</button>
+            <span>第 ${q.pointNum} 則 &nbsp; <span class="badge badge-speaker">${escapeHtml(fmtSpeaker(q.speaker))}</span></span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="action-btn speak-btn" style="min-height:38px;padding:6px 12px;" data-modal-speak="${q.id}">🔊 朗讀</button>
+              <button class="action-btn translate-btn${cached ? ' active' : ''}" style="min-height:38px;padding:6px 12px;" data-modal-translate="${q.id}">🌐 ${cached ? '隱藏英文' : '翻譯英文'}</button>
+            </div>
           </div>
           <div class="quote-body">${highlightText(q.text, state.query)}</div>
           <div class="en-translation" id="men-${q.id}" style="display:${cached ? 'block' : 'none'};">${cached ? renderEnBox(cached, q.text) : ''}</div>
@@ -1159,17 +1171,48 @@
       `;
     }).join('');
 
-    talkModalBody.innerHTML = vidsHtml + topicsHtml + ptsHtml;
+    const bottomBack = `<div class="modal-footer-back"><button class="modal-back-btn" data-close-talk-bottom="1">← 返回法語列表 · Back to Quotes</button></div>`;
+    talkModalBody.innerHTML = vidsHtml + ptsHtml + bottomBack;
     talkModal.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
 
   function closeTalkModal() {
+    stopSpeaking();
     talkModal.classList.remove('open');
     if (!videoModal.classList.contains('open')) document.body.style.overflow = '';
   }
 
-  // Language switcher
+  // Filter Drawer Toggle
+  filterToggleBtn.addEventListener('click', () => {
+    const isOpen = filterDrawer.classList.toggle('open');
+    filterToggleBtn.classList.toggle('open', isOpen);
+    filterToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    filterArrow.textContent = isOpen ? '▴' : '▾';
+  });
+
+  // Large Text Toggle (persisted)
+  const largeTextBtn = document.getElementById('largeTextBtn');
+  function applyLargeText(on) {
+    document.documentElement.setAttribute('data-large', on ? 'true' : 'false');
+    largeTextBtn.classList.toggle('active', on);
+    largeTextBtn.textContent = on ? '🔍 標準字 · Normal' : '🔍 大字 · Large';
+    try { localStorage.setItem('dharma_large_text', on ? '1' : '0'); } catch(_) {}
+  }
+  try { if (localStorage.getItem('dharma_large_text') === '1') applyLargeText(true); } catch(_) {}
+  largeTextBtn.addEventListener('click', () => applyLargeText(document.documentElement.getAttribute('data-large') !== 'true'));
+
+  // Theme Toggle
+  const themeBtn = document.getElementById('themeBtn');
+  function applyTheme(dark) {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.textContent = dark ? '☀️ 日間' : '🌙 夜禪';
+    try { localStorage.setItem('dharma_theme', dark ? 'dark' : 'light'); } catch(_) {}
+  }
+  try { if (localStorage.getItem('dharma_theme') === 'dark') applyTheme(true); } catch(_) {}
+  themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark'));
+
+  // Language Switcher
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
@@ -1181,11 +1224,11 @@
     });
   });
 
-  // Search & filters
+  // Search & Filters
   let searchTimer = null;
   searchInput.addEventListener('input', e => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => { state.query = e.target.value; render(true); }, 140);
+    searchTimer = setTimeout(() => { state.query = e.target.value; render(true); }, 150);
   });
   clearSearchBtn.addEventListener('click', () => {
     searchInput.value = ''; state.query = ''; render(true); searchInput.focus();
@@ -1228,6 +1271,7 @@
   // Delegated clicks
   document.addEventListener('click', e => {
     if (e.target.id === 'emptyResetBtn') { resetAllFilters(); return; }
+    if (e.target.closest('[data-close-talk-bottom]')) { closeTalkModal(); return; }
     const exp = e.target.closest('[data-expand]');
     if (exp) {
       const body = document.getElementById('qb-' + exp.dataset.expand);
@@ -1235,6 +1279,18 @@
         const clamped = body.classList.toggle('clamped');
         exp.textContent = clamped ? '展開全文 · Read more ▾' : '收合 · Show less ▴';
       }
+      return;
+    }
+    const spk = e.target.closest('[data-speak-quote]');
+    if (spk) {
+      const q = DATA.quotes.find(x => String(x.id) === String(spk.dataset.speakQuote));
+      if (q) toggleSpeak('q-' + q.id, q.text, spk);
+      return;
+    }
+    const mspk = e.target.closest('[data-modal-speak]');
+    if (mspk) {
+      const q = DATA.quotes.find(x => String(x.id) === String(mspk.dataset.modalSpeak));
+      if (q) toggleSpeak('mq-' + q.id, q.text, mspk);
       return;
     }
     const tr = e.target.closest('[data-translate-quote]');
@@ -1263,20 +1319,9 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    const copyBtn = e.target.closest('[data-copy-quote]');
-    if (copyBtn) {
-      const q = DATA.quotes.find(x => String(x.id) === String(copyBtn.dataset.copyQuote));
-      if (q) {
-        const t = TALK_MAP.get(q.talkId);
-        const enPart = TRANS_CACHE.has('q-' + q.id) ? `\n\n[EN]\n${TRANS_CACHE.get('q-' + q.id)}` : '';
-        const ytLine = t.videos.length ? `\n🎥 YouTube: ${t.videos[0].url}` : '';
-        const text = `${q.text}${enPart}\n\n— ${fmtSpeaker(q.speaker)} | ${t.date || t.year} ${fmtTalkTitle(t)}${ytLine}`;
-        navigator.clipboard.writeText(text).then(() => showToast('已複製法語與影片連結 · Copied quote & link'));
-      }
-      return;
-    }
   });
 
+  // 随缘 button
   document.getElementById('randomBtn').addEventListener('click', () => {
     const pool = state.view === 'quotes' && filteredItems.length ? filteredItems : DATA.quotes;
     const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -1285,15 +1330,6 @@
     if (t && t.videos.length) openVideoModal(t.id, 0, pick.id);
     else openTalkModal(pick.talkId);
   });
-
-  const themeBtn = document.getElementById('themeBtn');
-  function applyTheme(dark) {
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    themeBtn.textContent = dark ? '☀️ Light' : '🌙 Dark';
-    try { localStorage.setItem('dharma_theme', dark ? 'dark' : 'light'); } catch(_) {}
-  }
-  try { if (localStorage.getItem('dharma_theme') === 'dark') applyTheme(true); } catch(_) {}
-  themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark'));
 
   document.getElementById('closeVideoModal').addEventListener('click', closeVideoModal);
   document.getElementById('closeTalkModal').addEventListener('click', closeTalkModal);
@@ -1306,20 +1342,8 @@
     }
   });
 
-  // Mobile topics expand/collapse toggle
-  const toggleTopicsWrapBtn = document.getElementById('toggleTopicsWrapBtn');
-  if (toggleTopicsWrapBtn) {
-    toggleTopicsWrapBtn.addEventListener('click', () => {
-      const compact = topicsList.classList.toggle('mobile-compact');
-      toggleTopicsWrapBtn.textContent = compact ? '展開全部 · Expand ▾' : '收合 · Compact ▴';
-    });
-  }
-
-  // Back to top floating button
   const backTopBtn = document.getElementById('backTopBtn');
-  window.addEventListener('scroll', () => {
-    backTopBtn.classList.toggle('show', window.scrollY > 500);
-  }, { passive: true });
+  window.addEventListener('scroll', () => backTopBtn.classList.toggle('show', window.scrollY > 500), { passive: true });
   backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   render(true);
