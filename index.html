@@ -168,17 +168,71 @@
   }
   .clear-btn.show { display: grid; }
 
+  /* Prominent, High-Contrast Main Navigation Tabs */
   .view-tabs {
-    display: inline-flex; background: var(--bg-subtle);
-    border: 1.5px solid var(--border); border-radius: 999px; padding: 3px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    background: transparent;
+    border: none;
+    padding: 0;
   }
   .view-tab {
-    border: none; background: transparent; color: var(--text-muted);
-    padding: 8px 14px; min-height: 40px; border-radius: 999px;
-    font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s;
-    white-space: nowrap;
+    border: 2px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    padding: 11px 14px;
+    min-height: 54px;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+    letter-spacing: 0.01em;
   }
-  .view-tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
+  .view-tab:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+  }
+  .view-tab .tab-count {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .view-tab.active {
+    background: linear-gradient(135deg, #B5541E 0%, #D4882A 100%);
+    color: #FFFFFF;
+    border-color: #E5A94C;
+    box-shadow: 0 5px 16px rgba(181, 84, 30, 0.36);
+    transform: translateY(-1px);
+  }
+  [data-theme="dark"] .view-tab.active {
+    background: linear-gradient(135deg, #D97932 0%, #E8A63E 100%);
+    color: #16100A;
+    border-color: #FFD07B;
+    box-shadow: 0 5px 18px rgba(232, 166, 62, 0.38);
+  }
+  .view-tab.active .tab-count {
+    background: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+  }
+  [data-theme="dark"] .view-tab.active .tab-count {
+    background: rgba(22, 16, 10, 0.2);
+    color: #16100A;
+  }
 
   .filter-toggle-btn {
     background: var(--surface); color: var(--text);
@@ -528,9 +582,18 @@
     .controls { gap: 8px; }
     .search-box { flex: 1 1 100%; }
     .search-box input { font-size: 16px; min-height: 44px; padding: 10px 38px 10px 38px; }
-    .view-tabs { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; }
-    .view-tab { text-align: center; padding: 8px 4px; font-size: 0.84rem; }
-    .filter-toggle-btn { width: 100%; justify-content: center; padding: 8px 12px; font-size: 0.88rem; }
+    .view-tabs { gap: 7px; }
+    .view-tab {
+      flex-direction: column;
+      gap: 3px;
+      padding: 9px 6px;
+      min-height: 58px;
+      font-size: 0.88rem;
+      line-height: 1.25;
+      border-radius: 12px;
+    }
+    .view-tab .tab-count { font-size: 0.74rem; padding: 1px 7px; }
+    .filter-toggle-btn { width: auto; flex-shrink: 0; padding: 8px 14px; font-size: 0.88rem; }
 
     .year-pills { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
     .year-pills::-webkit-scrollbar { display: none; }
@@ -583,16 +646,25 @@
 
 <div class="controls-wrap">
   <div class="controls">
+    <div class="view-tabs" role="tablist">
+      <button class="view-tab active" data-view="quotes" role="tab">
+        <span>📜 法語 · Quotes</span>
+        <span class="tab-count" id="tabCountQuotes"></span>
+      </button>
+      <button class="view-tab" data-view="talks" role="tab">
+        <span>📚 年份開示 · Talks</span>
+        <span class="tab-count" id="tabCountTalks"></span>
+      </button>
+      <button class="view-tab" data-view="videos" role="tab">
+        <span>🎥 影片庫 · Videos</span>
+        <span class="tab-count" id="tabCountVideos"></span>
+      </button>
+    </div>
     <div class="search-row">
       <div class="search-box">
         <span class="search-icon">🔍</span>
         <input type="text" id="searchInput" placeholder="搜尋法語、開示或影片 (如 金剛經 / 大黑天 / Zoom)…" autocomplete="off" />
         <button class="clear-btn" id="clearSearchBtn" aria-label="Clear search">✕</button>
-      </div>
-      <div class="view-tabs" role="tablist">
-        <button class="view-tab active" data-view="quotes" role="tab">📜 法語 · Quotes</button>
-        <button class="view-tab" data-view="talks" role="tab">📚 年份開示 · Talks</button>
-        <button class="view-tab" data-view="videos" role="tab">🎥 影片庫 · Videos</button>
       </div>
       <button class="filter-toggle-btn" id="filterToggleBtn" aria-expanded="false">
         <span>🎛️ 篩選 · Filter</span>
@@ -919,6 +991,11 @@
       <div><a href="${gtUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--en-accent);font-weight:700;">Open in Google Translate ↗</a></div>
     `;
   }
+
+  // Populate prominent tab counts
+  document.getElementById('tabCountQuotes').textContent = DATA.stats.totalQuotes.toLocaleString();
+  document.getElementById('tabCountTalks').textContent = DATA.stats.totalTalks.toLocaleString();
+  document.getElementById('tabCountVideos').textContent = ALL_VIDEOS.length.toLocaleString();
 
   // Update Video Status Pill Counts
   const usedCount = DATA.stats.usedVideos || ALL_VIDEOS.filter(v => v.used).length;
