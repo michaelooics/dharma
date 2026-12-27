@@ -2,6 +2,7 @@ import os
 import re
 import csv
 import json
+import ctypes
 from collections import Counter
 
 SRC = r'C:\Users\ooichins\.gemini\antigravity\brain\ab1e05d1-05a6-450e-94f3-30e0d40d2c05\scratch\sources'
@@ -799,17 +800,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="top-actions">
-        <div class="lang-switch" role="group" aria-label="Language mode">
-          <button class="lang-btn active" data-lang="both">🌐 中英</button>
-          <button class="lang-btn" data-lang="zh">中文</button>
-          <button class="lang-btn" data-lang="en">English</button>
+        <div class="lang-switch" role="group" aria-label="Traditional or Simplified Chinese">
+          <button class="lang-btn active" data-script="zh-Hant">繁體</button>
+          <button class="lang-btn" data-script="zh-Hans">简体</button>
         </div>
-        <button class="icon-btn primary" id="randomBtn" title="隨緣閱讀一則法語">🪷 随缘</button>
+        <button class="icon-btn primary" id="randomBtn" title="隨緣閱讀一則語錄">🪷 随缘</button>
         <button class="icon-btn" id="largeTextBtn" title="切換大字模式 / Toggle Large Text">🔍 大字 · Large</button>
         <button class="icon-btn" id="themeBtn" title="切換日夜間模式 / Toggle Theme">🌙 夜禪</button>
       </div>
     </div>
-    <div class="stats-row" id="statsRow"></div>
   </div>
 </header>
 
@@ -825,7 +824,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span class="tab-count" id="tabCountVideos"></span>
       </button>
       <button class="view-tab" data-view="quotes" role="tab">
-        <span>📜 法語 · Quotes</span>
+        <span>📜 語錄 · Quotes</span>
         <span class="tab-count" id="tabCountQuotes"></span>
       </button>
     </div>
@@ -836,18 +835,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button class="clear-btn" id="clearSearchBtn" aria-label="Clear search">✕</button>
       </div>
       <button class="filter-toggle-btn" id="filterToggleBtn" aria-expanded="false">
-        <span>🎛️ 篩選 · Filter</span>
+        <span>🏷️ 主題篩選 · Topics</span>
         <span class="filter-badge" id="filterBadge" style="display:none;">0</span>
         <span id="filterArrow">▾</span>
       </button>
     </div>
 
-    <!-- Collapsible Filter Drawer -->
+    <!-- Always-visible Year Filter Row (easy 1-tap access) -->
+    <div id="yearPills" class="year-pills" aria-label="Filter by year"></div>
+
+    <!-- Collapsible Topic / Video Filter Drawer -->
     <div class="filter-drawer" id="filterDrawer">
-      <div>
-        <div class="drawer-section-label">📅 年份 · Year</div>
-        <div id="yearPills" class="year-pills"></div>
-      </div>
       <div id="onlyVideoRow">
         <label class="toggle-label">
           <input type="checkbox" id="onlyVideoCheck" />
@@ -943,6 +941,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <script>
 (function() {
   const DATA = JSON.parse(document.getElementById('dharma-data').textContent);
+  const T2S_STR = "__T2S_MAP__";
+  const T2S = new Map();
+  for (let i = 0; i < T2S_STR.length; i += 2) {
+    T2S.set(T2S_STR[i], T2S_STR[i + 1]);
+  }
+  function toSimp(str) {
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      out += T2S.get(ch) || ch;
+    }
+    return out;
+  }
+
   const TOPIC_EN = DATA.topicEn || {};
   const SPEAKER_EN = DATA.speakerEnMap || {};
   const ALL_VIDEOS = DATA.allVideos || [];
@@ -968,21 +980,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     } catch(_) {}
   }
 
-  // Precompute search text
+  // Precompute search text (both Traditional & Simplified so either script matches!)
   for (const t of DATA.talks) {
     const topicsEn = t.topics.map(tp => TOPIC_EN[tp] || '').join(' ');
-    t._search = (t.date + ' ' + t.serial + ' ' + t.title + ' ' + (t.titleEn || '') + ' ' + t.topics.join(' ') + ' ' + topicsEn + ' ' + t.videos.map(v => v.title).join(' ')).toLowerCase();
+    const base = (t.date + ' ' + t.serial + ' ' + t.title + ' ' + (t.titleEn || '') + ' ' + t.topics.join(' ') + ' ' + topicsEn + ' ' + t.videos.map(v => v.title).join(' ')).toLowerCase();
+    t._search = toSimp(base);
   }
   for (const q of DATA.quotes) {
     const t = TALK_MAP.get(q.talkId);
-    q._search = (q.text + ' ' + q.speaker + ' ' + (q.speakerEn || '') + ' ' + (t ? t._search : '')).toLowerCase();
+    const base = (q.text + ' ' + q.speaker + ' ' + (q.speakerEn || '')).toLowerCase();
+    q._search = toSimp(base) + ' ' + (t ? t._search : '');
   }
   for (const v of ALL_VIDEOS) {
-    v._search = (v.date + ' ' + v.year + ' ' + v.title).toLowerCase();
+    v._search = toSimp((v.date + ' ' + v.year + ' ' + v.title).toLowerCase());
   }
 
   const state = {
     lang: 'both',
+    script: 'zh-Hant', // 'zh-Hant' | 'zh-Hans'
     view: 'talks', // default start with talks ('talks' | 'videos' | 'quotes')
     query: '',
     year: 'all',
@@ -999,7 +1014,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   };
 
   // DOM refs
-  const statsRow = document.getElementById('statsRow');
   const searchInput = document.getElementById('searchInput');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
   const filterToggleBtn = document.getElementById('filterToggleBtn');
@@ -1046,13 +1060,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
   }
 
+  function tr(str) {
+    return state.script === 'zh-Hans' ? toSimp(String(str)) : String(str);
+  }
+
   function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    return tr(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
   }
 
   function highlightText(text, query) {
     const safe = escapeHtml(text);
-    const terms = query.trim().split(/\s+/).filter(Boolean);
+    const qNorm = tr(query).trim();
+    const terms = qNorm.split(/\s+/).filter(Boolean);
     if (!terms.length) return safe;
     const escaped = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const re = new RegExp('(' + escaped.join('|') + ')', 'gi');
@@ -1181,43 +1200,28 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const topicsLabel = document.getElementById('topicsLabel');
     if (state.lang === 'en') {
       siteTitle.textContent = 'Dharma Quote Library · Manjusri Vihara';
-      siteSub.textContent = 'Manjusri Vihara Penang (2020–2026) Teachings & Full Video Archive';
+      siteSub.textContent = 'Manjusri Vihara Penang (2020–2026) · Teachings & Full Video Archive';
       searchInput.placeholder = 'Search quotes, episodes, or videos (e.g. Diamond Sutra, Mahakala)...';
       onlyVideoLabel.textContent = '▶ Show Only With YouTube Video';
       topicsLabel.textContent = '🏷️ Popular Topics';
-      statsRow.innerHTML = `
-        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> Quotes</span>
-        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> Talks</span>
-        <span class="stat-item">🎥 <strong>${ALL_VIDEOS.length}</strong> Videos (${usedCount} used · ${unusedCount} unused)</span>
-      `;
     } else if (state.lang === 'zh') {
       siteTitle.textContent = '文殊精舍法語庫';
       siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示與完整影片庫';
       searchInput.placeholder = '搜尋法語、開示或影片（如 金剛經、大黑天、密勒日巴）…';
       onlyVideoLabel.textContent = '▶ 僅顯示有 YouTube 影片';
       topicsLabel.textContent = '🏷️ 熱門主題';
-      statsRow.innerHTML = `
-        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語</span>
-        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示</span>
-        <span class="stat-item">🎥 <strong>${ALL_VIDEOS.length}</strong> 部影片（${usedCount} 已收錄 · ${unusedCount} 未收錄）</span>
-      `;
     } else {
       siteTitle.textContent = '文殊精舍法語庫 · Dharma Quote Library';
       siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與完整影片庫';
       searchInput.placeholder = '搜尋法語、開示或影片 (如 金剛經 / 大黑天 / Diamond Sutra)…';
       onlyVideoLabel.textContent = '▶ 僅顯示有 YouTube 影片 · With Video Only';
       topicsLabel.textContent = '🏷️ 熱門主題 · Popular Topics';
-      statsRow.innerHTML = `
-        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語 · Quotes</span>
-        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示 · Talks</span>
-        <span class="stat-item">🎥 <strong>${ALL_VIDEOS.length}</strong> 部影片 (${usedCount} 已收錄 · ${unusedCount} 未收錄)</span>
-      `;
     }
   }
   renderStats();
 
-  // Year pills
-  const years = ['all', ...Array.from(new Set([...DATA.talks.map(t => t.year), ...ALL_VIDEOS.map(v => v.year).filter(Boolean)])).sort((a,b) => b - a)];
+  // Year pills (2020–2026 only)
+  const years = ['all', ...Array.from(new Set(DATA.talks.map(t => t.year).filter(y => y >= 2020))).sort((a,b) => b - a)];
   yearPills.innerHTML = years.map(y =>
     `<button class="pill${y === 'all' ? ' active' : ''}" data-year="${y}">${y === 'all' ? '全部 · All' : y}</button>`
   ).join('');
@@ -1231,7 +1235,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   let filteredItems = [];
   function computeFiltered() {
-    const terms = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = toSimp(state.query.trim().toLowerCase()).split(/\s+/).filter(Boolean);
     if (state.view === 'quotes') {
       filteredItems = DATA.quotes.filter(q => {
         const t = TALK_MAP.get(q.talkId);
@@ -1453,7 +1457,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   function updateFilterBadge() {
     let activeCount = 0;
-    if (state.year !== 'all') activeCount++;
     if (state.view !== 'videos') {
       if (state.topic) activeCount++;
       if (state.onlyVideo) activeCount++;
@@ -1473,6 +1476,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const isAccordionView = isTalks || (isVideos && state.videoArrange === 'year');
 
     videoToolbar.classList.toggle('show', isVideos);
+    filterToggleBtn.style.display = isVideos ? 'none' : 'inline-flex';
+    if (isVideos) {
+      filterDrawer.classList.remove('open');
+      filterToggleBtn.classList.remove('open');
+    }
     onlyVideoRow.style.display = isVideos ? 'none' : 'block';
     topicsRow.style.display = isVideos ? 'none' : 'block';
     expandAllYearsBtn.style.display = isAccordionView && filteredItems.length ? 'inline' : 'none';
@@ -1483,13 +1491,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     const total = filteredItems.length;
     if (isTalks) {
-      resultsCount.innerHTML = `共 <strong>${total}</strong> 場開示（點擊年份展開全部集數） · <strong>${total}</strong> episodes (tap a year to expand)`;
+      resultsCount.innerHTML = tr(`📚 <strong>${total}</strong> 場開示 · <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則語錄 · 點擊年份展開集數 (tap a year to expand)`);
     } else if (isVideos) {
       const u = filteredItems.filter(v => v.used).length;
-      resultsCount.innerHTML = `共 <strong>${total}</strong> 部影片（✅ ${u} 已收錄法語 · ⬜ ${total - u} 未收錄）`;
+      resultsCount.innerHTML = tr(`🎥 <strong>${total}</strong> 部影片 · ✅ <strong>${u}</strong> 已收錄語錄 · ⬜ <strong>${total - u}</strong> 未收錄`);
     } else {
-      const showing = Math.min(state.shown, total);
-      resultsCount.innerHTML = `顯示 <strong>${showing.toLocaleString()}</strong> / <strong>${total.toLocaleString()}</strong> 則法語`
+      resultsCount.innerHTML = tr(`📜 <strong>${total.toLocaleString()}</strong> 則語錄`)
         + (state.year !== 'all' ? ` &nbsp;|&nbsp; 📅 <strong>${state.year}</strong>` : '')
         + (state.topic ? ` &nbsp;|&nbsp; 🏷️ <strong>${escapeHtml(fmtTopic(state.topic))}</strong>` : '');
     }
@@ -1501,29 +1508,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     if (isTalks) {
-      cardsContainer.innerHTML = renderTalksByYear(filteredItems);
+      cardsContainer.innerHTML = tr(renderTalksByYear(filteredItems));
       loadMoreWrap.style.display = 'none';
     } else if (isVideos) {
       if (state.videoArrange === 'year') {
-        cardsContainer.innerHTML = renderVideosByYear(filteredItems);
+        cardsContainer.innerHTML = tr(renderVideosByYear(filteredItems));
         loadMoreWrap.style.display = 'none';
       } else {
         const slice = filteredItems.slice(0, state.shown);
-        cardsContainer.innerHTML = slice.map(v => `<div class="video-row-card">${renderVideoItemInner(v)}</div>`).join('');
+        cardsContainer.innerHTML = tr(slice.map(v => `<div class="video-row-card">${renderVideoItemInner(v)}</div>`).join(''));
         loadMoreWrap.style.display = state.shown < total ? 'block' : 'none';
-        if (state.shown < total) loadMoreBtn.textContent = `載入更多影片 · Load More（還有 ${total - state.shown} 部）`;
+        if (state.shown < total) loadMoreBtn.textContent = tr(`載入更多影片 · Load More（還有 ${total - state.shown} 部）`);
       }
     } else {
       const dateGroups = renderDateGroupedQuotes(filteredItems);
       const totalGroups = dateGroups.length;
       const showingGroups = Math.min(state.shown, totalGroups);
-      resultsCount.innerHTML = `按日期顯示 <strong>${showingGroups}</strong> / <strong>${totalGroups}</strong> 場（共 <strong>${total.toLocaleString()}</strong> 則法語）`
+      resultsCount.innerHTML = tr(`按日期顯示 <strong>${showingGroups}</strong> / <strong>${totalGroups}</strong> 場（共 <strong>${total.toLocaleString()}</strong> 則語錄）`)
         + (state.year !== 'all' ? ` &nbsp;|&nbsp; 📅 <strong>${state.year}</strong>` : '')
         + (state.topic ? ` &nbsp;|&nbsp; 🏷️ <strong>${escapeHtml(fmtTopic(state.topic))}</strong>` : '');
       const slice = dateGroups.slice(0, state.shown);
-      cardsContainer.innerHTML = slice.map(([tid, qs]) => renderDateGroupCard(tid, qs)).join('');
+      cardsContainer.innerHTML = tr(slice.map(([tid, qs]) => renderDateGroupCard(tid, qs)).join(''));
       loadMoreWrap.style.display = state.shown < totalGroups ? 'block' : 'none';
-      if (state.shown < totalGroups) loadMoreBtn.textContent = `載入更多日期 · Load More（還有 ${totalGroups - state.shown} 場）`;
+      if (state.shown < totalGroups) loadMoreBtn.textContent = tr(`載入更多日期 · Load More（還有 ${totalGroups - state.shown} 場）`);
     }
   }
 
@@ -1660,7 +1667,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }).join('');
 
     const bottomBack = `<div class="modal-footer-back"><button class="modal-back-btn" data-close-talk-bottom="1">← 返回 · Back</button></div>`;
-    talkModalBody.innerHTML = vidsHtml + ptsHtml + bottomBack;
+    talkModalBody.innerHTML = tr(vidsHtml + ptsHtml + bottomBack);
+    talkModalTitle.textContent = tr(fmtTalkTitle(t));
+    talkModalMeta.textContent = tr(`📅 ${t.date || t.year} · ${qs.length} 則語錄 · ${t.videos.length} 部影片`);
     talkModal.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -1700,17 +1709,54 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   try { if (localStorage.getItem('dharma_theme') === 'dark') applyTheme(true); } catch(_) {}
   themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark'));
 
-  // Language Switcher
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.lang = btn.dataset.lang;
-      renderStats();
-      renderTopics();
-      render(false);
-    });
+  function applyScriptToStaticUi() {
+    document.documentElement.lang = state.script;
+    document.getElementById('siteTitle').textContent = tr('文殊精舍語錄庫 · Dharma Quote Library');
+    document.getElementById('siteSub').textContent = tr('馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與完整影片庫');
+    searchInput.placeholder = tr('搜尋語錄、開示或影片 (如 金剛經 / 大黑天 / Diamond Sutra)…');
+    document.querySelector('[data-view="talks"] span:first-child').textContent = tr('📚 年份開示 · Talks');
+    document.querySelector('[data-view="videos"] span:first-child').textContent = tr('🎥 影片庫 · Videos');
+    document.querySelector('[data-view="quotes"] span:first-child').textContent = tr('📜 語錄 · Quotes');
+    document.querySelector('#filterToggleBtn span:first-child').textContent = tr('🏷️ 主題篩選 · Topics');
+    document.getElementById('onlyVideoLabel').textContent = tr('▶ 僅顯示有 YouTube 影片 · With Video Only');
+    document.getElementById('topicsLabel').textContent = tr('🏷️ 熱門主題 · Popular Topics');
+    document.getElementById('closeVideoModal').textContent = tr('← 返回 · Back');
+    document.getElementById('closeTalkModal').textContent = tr('← 返回 · Back');
+    document.getElementById('modalExternalYt').textContent = tr('↗ 在 YouTube 觀看 · Open YouTube');
+    videoStatusPills.innerHTML = tr(`
+      <button class="pill${state.videoStatus === 'all' ? ' active' : ''}" data-vstatus="all">全部 · All (${ALL_VIDEOS.length})</button>
+      <button class="pill${state.videoStatus === 'used' ? ' active' : ''}" data-vstatus="used">✅ 已收錄語錄 · Used (${usedCount})</button>
+      <button class="pill${state.videoStatus === 'unused' ? ' active' : ''}" data-vstatus="unused">⬜ 未收錄 · Not Used (${unusedCount})</button>
+    `);
+    videoArrangePills.innerHTML = tr(`
+      <button class="pill${state.videoArrange === 'year' ? ' active' : ''}" data-varrange="year">📅 按年份分組 · By Year</button>
+      <button class="pill${state.videoArrange === 'date-desc' ? ' active' : ''}" data-varrange="date-desc">🗓️ 日期新→舊 · Newest</button>
+      <button class="pill${state.videoArrange === 'date-asc' ? ' active' : ''}" data-varrange="date-asc">🗓️ 日期舊→新 · Oldest</button>
+    `);
+    const largeOn = document.documentElement.getAttribute('data-large') === 'true';
+    largeTextBtn.textContent = tr(largeOn ? '🔍 標準字 · Normal' : '🔍 大字 · Large');
+    const darkOn = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = tr(darkOn ? '☀️ 日間' : '🌙 夜禪');
+    renderTopics();
+  }
+
+  // Script Switcher (繁體 / 简体)
+  function applyScript(sc) {
+    state.script = sc;
+    document.querySelectorAll('[data-script]').forEach(b => b.classList.toggle('active', b.dataset.script === sc));
+    try { localStorage.setItem('dharma_script', sc); } catch(_) {}
+    applyScriptToStaticUi();
+    render(false);
+  }
+  document.querySelectorAll('[data-script]').forEach(btn => {
+    btn.addEventListener('click', () => applyScript(btn.dataset.script));
   });
+  try {
+    const savedScript = localStorage.getItem('dharma_script');
+    if (savedScript === 'zh-Hans' || savedScript === 'zh-Hant') state.script = savedScript;
+  } catch(_) {}
+  document.querySelectorAll('[data-script]').forEach(b => b.classList.toggle('active', b.dataset.script === state.script));
+  applyScriptToStaticUi();
 
   // Search & View Tabs
   let searchTimer = null;
@@ -1896,10 +1942,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
-html_out = HTML_TEMPLATE.replace('__DHARMA_JSON__', json_str)
+# Build exact Traditional -> Simplified map for every CJK char in JSON + HTML UI via Windows LCMapStringEx
+kernel32 = ctypes.windll.kernel32
+LCMAP_SIMPLIFIED_CHINESE = 0x02000000
+def win_to_simp(s):
+    buf = ctypes.create_unicode_buffer(len(s) + 1)
+    kernel32.LCMapStringEx('zh-CN', LCMAP_SIMPLIFIED_CHINESE, s, len(s), buf, len(s) + 1, None, None, 0)
+    return buf.value
+
+all_cjk = sorted(set(ch for ch in (json_str + HTML_TEMPLATE) if '\u4e00' <= ch <= '\u9fff'))
+t2s_pairs = []
+for ch in all_cjk:
+    sc = win_to_simp(ch)
+    if sc and len(sc) == 1 and sc != ch:
+        t2s_pairs.append(ch + sc)
+t2s_str = ''.join(t2s_pairs)
+
+html_out = HTML_TEMPLATE.replace('__DHARMA_JSON__', json_str).replace('__T2S_MAP__', t2s_str)
 with open(OUT_HTML, 'w', encoding='utf-8') as f:
     f.write(html_out)
 
-print(f"Generated HTML with full Video Library & Year-Accordion Talks: {OUT_HTML}")
+print(f"Generated HTML with 繁體/简体 ({len(t2s_pairs)} char pairs) & 語錄 · Quotes: {OUT_HTML}")
 print(f"All Videos: {len(all_videos)} | Used: {data['stats']['usedVideos']} | Unused: {data['stats']['unusedVideos']}")
 print(f"File size: {os.path.getsize(OUT_HTML)/1024:.1f} KB ({os.path.getsize(OUT_HTML)/1024/1024:.2f} MB)")

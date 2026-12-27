@@ -716,17 +716,15 @@
         </div>
       </div>
       <div class="top-actions">
-        <div class="lang-switch" role="group" aria-label="Language mode">
-          <button class="lang-btn active" data-lang="both">🌐 中英</button>
-          <button class="lang-btn" data-lang="zh">中文</button>
-          <button class="lang-btn" data-lang="en">English</button>
+        <div class="lang-switch" role="group" aria-label="Traditional or Simplified Chinese">
+          <button class="lang-btn active" data-script="zh-Hant">繁體</button>
+          <button class="lang-btn" data-script="zh-Hans">简体</button>
         </div>
-        <button class="icon-btn primary" id="randomBtn" title="隨緣閱讀一則法語">🪷 随缘</button>
+        <button class="icon-btn primary" id="randomBtn" title="隨緣閱讀一則語錄">🪷 随缘</button>
         <button class="icon-btn" id="largeTextBtn" title="切換大字模式 / Toggle Large Text">🔍 大字 · Large</button>
         <button class="icon-btn" id="themeBtn" title="切換日夜間模式 / Toggle Theme">🌙 夜禪</button>
       </div>
     </div>
-    <div class="stats-row" id="statsRow"></div>
   </div>
 </header>
 
@@ -742,7 +740,7 @@
         <span class="tab-count" id="tabCountVideos"></span>
       </button>
       <button class="view-tab" data-view="quotes" role="tab">
-        <span>📜 法語 · Quotes</span>
+        <span>📜 語錄 · Quotes</span>
         <span class="tab-count" id="tabCountQuotes"></span>
       </button>
     </div>
@@ -753,18 +751,17 @@
         <button class="clear-btn" id="clearSearchBtn" aria-label="Clear search">✕</button>
       </div>
       <button class="filter-toggle-btn" id="filterToggleBtn" aria-expanded="false">
-        <span>🎛️ 篩選 · Filter</span>
+        <span>🏷️ 主題篩選 · Topics</span>
         <span class="filter-badge" id="filterBadge" style="display:none;">0</span>
         <span id="filterArrow">▾</span>
       </button>
     </div>
 
-    <!-- Collapsible Filter Drawer -->
+    <!-- Always-visible Year Filter Row (easy 1-tap access) -->
+    <div id="yearPills" class="year-pills" aria-label="Filter by year"></div>
+
+    <!-- Collapsible Topic / Video Filter Drawer -->
     <div class="filter-drawer" id="filterDrawer">
-      <div>
-        <div class="drawer-section-label">📅 年份 · Year</div>
-        <div id="yearPills" class="year-pills"></div>
-      </div>
       <div id="onlyVideoRow">
         <label class="toggle-label">
           <input type="checkbox" id="onlyVideoCheck" />
@@ -860,6 +857,20 @@
 <script>
 (function() {
   const DATA = JSON.parse(document.getElementById('dharma-data').textContent);
+  const T2S_STR = "丟丢並并亂乱亙亘亞亚佈布佔占併并來来侶侣侷局係系倉仓個个們们倫伦偉伟側侧偽伪傑杰傘伞備备傢家傭佣傳传債债傷伤傾倾僂偻僅仅僑侨價价儀仪億亿儉俭儘尽償偿優优儲储儼俨兇凶兌兑兒儿內内兩两冊册凍冻別别刪删則则剋克剎刹剛刚剝剥創创劃划劇剧劉刘劍剑劑剂勁劲動动務务勝胜勞劳勢势勵励勸劝勻匀匯汇匱匮區区協协卻却厭厌厲厉參参叢丛吋寸吳吴呂吕呎尺員员唄呗唸念問问啞哑啟启喚唤喪丧喬乔單单嗇啬嗎吗嘆叹嘔呕嘗尝嘩哗嘮唠噴喷噸吨噹当嚀咛嚇吓嚕噜嚥咽嚨咙嚮向嚴严囑嘱國国圍围園园圓圆圖图團团執执堅坚報报場场塊块塗涂塵尘墊垫墜坠墮堕墳坟墾垦壇坛壓压壞坏壩坝壯壮壺壶壽寿夠够夢梦夾夹奧奥奪夺奮奋妝妆妳你姪侄娛娱婦妇媧娲媽妈嬌娇嬰婴孫孙學学宮宫實实寧宁審审寫写寬宽寵宠寶宝將将專专尋寻對对導导屆届屜屉屢屡層层屬属岡冈島岛峽峡崗岗崙仑嶺岭嶼屿嶽岳巖岩帥帅師师帳帐帶带幟帜幣币幫帮幹干幾几庫库廁厕廈厦廚厨廟庙廠厂廢废廣广廬庐廳厅張张強强彈弹彌弥彎弯彙汇彿佛徑径從从徠徕復复徹彻恆恒恥耻悅悦悵怅悶闷悽凄惡恶惱恼惻恻愛爱慇殷態态慘惨慚惭慣惯慮虑慳悭慶庆憂忧憐怜憑凭憤愤憫悯憶忆懇恳應应懟怼懲惩懶懒懷怀懸悬懺忏懼惧戀恋戰战戲戏戶户扺抵拋抛捨舍捫扪捲卷掃扫掙挣掛挂採采揀拣揚扬換换揮挥損损搖摇搶抢摯挚摻掺撈捞撐撑撓挠撥拨撫抚撲扑撿捡擁拥擇择擊击擋挡擔担據据擠挤擯摈擰拧擱搁擴扩擺摆擾扰攔拦攜携攝摄攪搅敗败敘叙敵敌數数斂敛斃毙斬斩斷断時时晉晋晝昼暈晕暢畅暫暂暸了曆历曇昙曉晓曠旷曬晒書书會会東东條条棄弃棗枣楊杨楓枫業业極极榮荣槃盘構构槍枪樂乐樓楼標标樞枢樣样樸朴樹树橋桥機机橫横檔档檢检檳槟檸柠檻槛櫥橱權权欽钦歎叹歐欧歡欢歲岁歷历歸归殘残殞殒殯殡殺杀殼壳毀毁氣气氾泛決决沒没沖冲況况洩泄洶汹涼凉淒凄淚泪淨净淪沦淵渊淺浅減减測测湊凑湧涌湯汤準准溝沟溫温滄沧滅灭滌涤滯滞滲渗滾滚滿满漁渔漢汉漣涟漲涨漸渐漿浆潁颍潑泼潔洁潛潜潤润潰溃澀涩澆浇澤泽澱淀濁浊濃浓濕湿濘泞濟济濫滥濺溅濾滤瀉泻瀏浏瀝沥瀧泷瀾澜灑洒灘滩灣湾災灾為为烏乌無无煉炼煙烟煩烦熱热熾炽燈灯燒烧燙烫營营燭烛燼烬爍烁爐炉爛烂爭争爺爷爾尔牆墙牘牍牽牵犧牺狀状狹狭猶犹獄狱獅狮獎奖獨独獲获獵猎獸兽獻献現现瑋玮瑣琐瑤瑶瑩莹瑪玛環环瓊琼瓔璎產产甦苏畝亩畢毕畫画異异當当疇畴疊叠痲麻痺痹瘋疯瘡疮療疗癡痴癱瘫癲癫發发盜盗盞盏盡尽監监盤盘盧卢盪荡眾众睜睁瞞瞒瞭了碩硕確确碼码磚砖礎础礙碍礦矿祇只祐佑祕秘祿禄禍祸禦御禪禅禮礼禱祷禿秃稅税稟禀種种稱称穀谷穌稣積积穎颖穢秽穩稳穫获窩窝窮穷窺窥竄窜竅窍竊窃筆笔節节範范築筑篩筛簡简簾帘籃篮籌筹籟籁籠笼糞粪糧粮糾纠紀纪約约紅红紋纹納纳紐纽純纯紗纱紙纸級级紛纷細细紹绍終终組组絆绊結结絕绝絡络給给統统絲丝綁绑經经綠绿綢绸維维綱纲網网綺绮綿绵緊紧緒绪線线緣缘編编緩缓緬缅練练緻致縛缚縫缝縮缩縱纵縳缚縷缕總总績绩繃绷織织繕缮繞绕繡绣繩绳繪绘繫系繳缴繼继繽缤續续纏缠纖纤纜缆缽钵罰罚罵骂羅罗羈羁羨羡義义習习聖圣聞闻聯联聰聪聲声職职聽听聾聋肅肃脅胁脈脉脫脱脹胀腎肾腦脑腫肿腳脚腸肠膚肤膠胶膩腻膽胆膿脓臉脸臍脐臘腊臟脏臥卧臨临臺台與与興兴舉举舊旧艙舱艱艰茲兹莊庄華华萊莱萬万葉叶著着葦苇葷荤蒞莅蒼苍蓋盖蓮莲蔔卜蔥葱蔭荫蕩荡蕪芜薈荟薑姜薦荐薩萨藍蓝藝艺藥药蘆芦蘇苏蘊蕴蘋苹蘭兰蘿萝處处虛虚號号虧亏蛻蜕蝕蚀蝦虾螞蚂螢萤蟄蛰蟬蝉蟲虫蟻蚁蠔蚝蠟蜡蠶蚕術术衛卫衝冲裊袅裏里補补裝装裡里製制複复褲裤襪袜襯衬襲袭見见規规覓觅視视親亲覲觐覺觉覽览觀观觸触訂订計计訊讯討讨訓训訖讫託托記记訝讶訣诀訪访設设許许訴诉訶诃診诊註注証证詐诈詔诏評评詛诅詞词詢询詣诣試试詩诗詮诠詰诘話话該该詳详誅诛誇夸誌志認认誑诳誕诞誘诱語语誠诚誡诫誣诬誤误誦诵誨诲說说誰谁課课誹诽誼谊調调談谈諉诿請请諍诤諒谅論论諦谛諧谐諫谏諱讳諷讽諸诸諾诺謀谋謁谒謂谓謊谎謗谤謙谦講讲謝谢謠谣謬谬謹谨謾谩證证譏讥識识譯译議议護护譽誉讀读變变讓让讚赞豈岂豐丰豔艳豬猪貓猫貝贝貞贞負负財财貢贡貧贫貨货販贩貪贪貫贯責责貴贵貶贬買买貸贷費费貼贴貿贸賀贺資资賊贼賓宾賜赐賞赏賠赔賢贤賣卖賤贱賦赋質质賭赌賴赖賺赚購购賽赛贈赠贊赞贍赡贏赢趕赶趙赵趨趋跡迹踐践踴踊蹣蹒蹤踪躍跃軀躯車车軌轨軍军軟软較较載载輒辄輓挽輔辅輕轻輛辆輝辉輟辍輩辈輪轮輸输輾辗轉转轍辙轎轿轟轰辦办辭辞辯辩農农迴回這这連连週周進进遊游運运過过達达違违遙遥遞递遠远適适遲迟遷迁選选遺遗邁迈還还邇迩邊边郵邮鄉乡鄔邬鄭郑鄰邻醜丑醫医醬酱釀酿釁衅釋释釐厘釘钉針针鈍钝鈔钞鈣钙鈴铃鈷钴鈿钿鉆钻鉗钳鉤钩銀银銅铜銖铢銘铭銜衔銥铱銬铐銳锐銷销銹锈鋒锋鋪铺鋼钢錄录錐锥錘锤錢钱錦锦錫锡錯错錶表鍊链鍋锅鍍镀鍛锻鍵键鍾锺鎖锁鎮镇鏈链鏡镜鐘钟鐵铁鑄铸鑑监鑒鉴鑰钥鑼锣鑽钻長长門门閃闪閉闭開开閏闰閒闲間间閡阂閣阁閩闽閱阅閻阎闆板闊阔闐阗闔阖闖闯關关闡阐陣阵陰阴陳陈陸陆陽阳隊队階阶隕陨際际隨随險险隱隐隴陇隸隶隻只雖虽雙双雜杂雞鸡離离難难雲云電电霑沾霧雾靈灵靜静鞏巩韋韦韓韩響响頁页頂顶項项順顺須须頌颂預预頓顿頗颇領领頭头頸颈頻频顆颗題题額额顎颚顏颜願愿顛颠類类顧顾顯显顱颅風风颯飒颱台飄飘飛飞飢饥飪饪飯饭飲饮飼饲飽饱飾饰餅饼養养餒馁餓饿餘余餚肴餡馅館馆餵喂饅馒饈馐饋馈饒饶馬马馭驭馮冯馱驮馳驰馴驯駁驳駐驻駕驾駛驶駭骇駱骆騎骑騙骗騰腾騷骚驅驱驕骄驗验驚惊驟骤驢驴骯肮髒脏體体髮发鬆松鬍胡鬚须鬥斗鬧闹鬱郁魎魉魚鱼魯鲁鮮鲜鯀鲧鱷鳄鳥鸟鳩鸠鳳凤鳴鸣鴉鸦鴦鸯鴻鸿鴿鸽鵝鹅鵬鹏鵯鹎鶴鹤鷲鹫鷹鹰鷺鹭鹹咸鹽盐麗丽麥麦麵面麼麽黃黄點点齊齐齋斋齒齿齡龄齦龈龍龙龐庞龕龛龜龟";
+  const T2S = new Map();
+  for (let i = 0; i < T2S_STR.length; i += 2) {
+    T2S.set(T2S_STR[i], T2S_STR[i + 1]);
+  }
+  function toSimp(str) {
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      out += T2S.get(ch) || ch;
+    }
+    return out;
+  }
+
   const TOPIC_EN = DATA.topicEn || {};
   const SPEAKER_EN = DATA.speakerEnMap || {};
   const ALL_VIDEOS = DATA.allVideos || [];
@@ -885,21 +896,24 @@
     } catch(_) {}
   }
 
-  // Precompute search text
+  // Precompute search text (both Traditional & Simplified so either script matches!)
   for (const t of DATA.talks) {
     const topicsEn = t.topics.map(tp => TOPIC_EN[tp] || '').join(' ');
-    t._search = (t.date + ' ' + t.serial + ' ' + t.title + ' ' + (t.titleEn || '') + ' ' + t.topics.join(' ') + ' ' + topicsEn + ' ' + t.videos.map(v => v.title).join(' ')).toLowerCase();
+    const base = (t.date + ' ' + t.serial + ' ' + t.title + ' ' + (t.titleEn || '') + ' ' + t.topics.join(' ') + ' ' + topicsEn + ' ' + t.videos.map(v => v.title).join(' ')).toLowerCase();
+    t._search = toSimp(base);
   }
   for (const q of DATA.quotes) {
     const t = TALK_MAP.get(q.talkId);
-    q._search = (q.text + ' ' + q.speaker + ' ' + (q.speakerEn || '') + ' ' + (t ? t._search : '')).toLowerCase();
+    const base = (q.text + ' ' + q.speaker + ' ' + (q.speakerEn || '')).toLowerCase();
+    q._search = toSimp(base) + ' ' + (t ? t._search : '');
   }
   for (const v of ALL_VIDEOS) {
-    v._search = (v.date + ' ' + v.year + ' ' + v.title).toLowerCase();
+    v._search = toSimp((v.date + ' ' + v.year + ' ' + v.title).toLowerCase());
   }
 
   const state = {
     lang: 'both',
+    script: 'zh-Hant', // 'zh-Hant' | 'zh-Hans'
     view: 'talks', // default start with talks ('talks' | 'videos' | 'quotes')
     query: '',
     year: 'all',
@@ -916,7 +930,6 @@
   };
 
   // DOM refs
-  const statsRow = document.getElementById('statsRow');
   const searchInput = document.getElementById('searchInput');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
   const filterToggleBtn = document.getElementById('filterToggleBtn');
@@ -963,13 +976,18 @@
     showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
   }
 
+  function tr(str) {
+    return state.script === 'zh-Hans' ? toSimp(String(str)) : String(str);
+  }
+
   function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    return tr(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
   }
 
   function highlightText(text, query) {
     const safe = escapeHtml(text);
-    const terms = query.trim().split(/\s+/).filter(Boolean);
+    const qNorm = tr(query).trim();
+    const terms = qNorm.split(/\s+/).filter(Boolean);
     if (!terms.length) return safe;
     const escaped = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const re = new RegExp('(' + escaped.join('|') + ')', 'gi');
@@ -1098,43 +1116,28 @@
     const topicsLabel = document.getElementById('topicsLabel');
     if (state.lang === 'en') {
       siteTitle.textContent = 'Dharma Quote Library · Manjusri Vihara';
-      siteSub.textContent = 'Manjusri Vihara Penang (2020–2026) Teachings & Full Video Archive';
+      siteSub.textContent = 'Manjusri Vihara Penang (2020–2026) · Teachings & Full Video Archive';
       searchInput.placeholder = 'Search quotes, episodes, or videos (e.g. Diamond Sutra, Mahakala)...';
       onlyVideoLabel.textContent = '▶ Show Only With YouTube Video';
       topicsLabel.textContent = '🏷️ Popular Topics';
-      statsRow.innerHTML = `
-        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> Quotes</span>
-        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> Talks</span>
-        <span class="stat-item">🎥 <strong>${ALL_VIDEOS.length}</strong> Videos (${usedCount} used · ${unusedCount} unused)</span>
-      `;
     } else if (state.lang === 'zh') {
       siteTitle.textContent = '文殊精舍法語庫';
       siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示與完整影片庫';
       searchInput.placeholder = '搜尋法語、開示或影片（如 金剛經、大黑天、密勒日巴）…';
       onlyVideoLabel.textContent = '▶ 僅顯示有 YouTube 影片';
       topicsLabel.textContent = '🏷️ 熱門主題';
-      statsRow.innerHTML = `
-        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語</span>
-        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示</span>
-        <span class="stat-item">🎥 <strong>${ALL_VIDEOS.length}</strong> 部影片（${usedCount} 已收錄 · ${unusedCount} 未收錄）</span>
-      `;
     } else {
       siteTitle.textContent = '文殊精舍法語庫 · Dharma Quote Library';
       siteSub.textContent = '馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與完整影片庫';
       searchInput.placeholder = '搜尋法語、開示或影片 (如 金剛經 / 大黑天 / Diamond Sutra)…';
       onlyVideoLabel.textContent = '▶ 僅顯示有 YouTube 影片 · With Video Only';
       topicsLabel.textContent = '🏷️ 熱門主題 · Popular Topics';
-      statsRow.innerHTML = `
-        <span class="stat-item">📜 <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則法語 · Quotes</span>
-        <span class="stat-item">📚 <strong>${DATA.stats.totalTalks}</strong> 場開示 · Talks</span>
-        <span class="stat-item">🎥 <strong>${ALL_VIDEOS.length}</strong> 部影片 (${usedCount} 已收錄 · ${unusedCount} 未收錄)</span>
-      `;
     }
   }
   renderStats();
 
-  // Year pills
-  const years = ['all', ...Array.from(new Set([...DATA.talks.map(t => t.year), ...ALL_VIDEOS.map(v => v.year).filter(Boolean)])).sort((a,b) => b - a)];
+  // Year pills (2020–2026 only)
+  const years = ['all', ...Array.from(new Set(DATA.talks.map(t => t.year).filter(y => y >= 2020))).sort((a,b) => b - a)];
   yearPills.innerHTML = years.map(y =>
     `<button class="pill${y === 'all' ? ' active' : ''}" data-year="${y}">${y === 'all' ? '全部 · All' : y}</button>`
   ).join('');
@@ -1148,7 +1151,7 @@
 
   let filteredItems = [];
   function computeFiltered() {
-    const terms = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = toSimp(state.query.trim().toLowerCase()).split(/\s+/).filter(Boolean);
     if (state.view === 'quotes') {
       filteredItems = DATA.quotes.filter(q => {
         const t = TALK_MAP.get(q.talkId);
@@ -1370,7 +1373,6 @@
 
   function updateFilterBadge() {
     let activeCount = 0;
-    if (state.year !== 'all') activeCount++;
     if (state.view !== 'videos') {
       if (state.topic) activeCount++;
       if (state.onlyVideo) activeCount++;
@@ -1390,6 +1392,11 @@
     const isAccordionView = isTalks || (isVideos && state.videoArrange === 'year');
 
     videoToolbar.classList.toggle('show', isVideos);
+    filterToggleBtn.style.display = isVideos ? 'none' : 'inline-flex';
+    if (isVideos) {
+      filterDrawer.classList.remove('open');
+      filterToggleBtn.classList.remove('open');
+    }
     onlyVideoRow.style.display = isVideos ? 'none' : 'block';
     topicsRow.style.display = isVideos ? 'none' : 'block';
     expandAllYearsBtn.style.display = isAccordionView && filteredItems.length ? 'inline' : 'none';
@@ -1400,13 +1407,12 @@
 
     const total = filteredItems.length;
     if (isTalks) {
-      resultsCount.innerHTML = `共 <strong>${total}</strong> 場開示（點擊年份展開全部集數） · <strong>${total}</strong> episodes (tap a year to expand)`;
+      resultsCount.innerHTML = tr(`📚 <strong>${total}</strong> 場開示 · <strong>${DATA.stats.totalQuotes.toLocaleString()}</strong> 則語錄 · 點擊年份展開集數 (tap a year to expand)`);
     } else if (isVideos) {
       const u = filteredItems.filter(v => v.used).length;
-      resultsCount.innerHTML = `共 <strong>${total}</strong> 部影片（✅ ${u} 已收錄法語 · ⬜ ${total - u} 未收錄）`;
+      resultsCount.innerHTML = tr(`🎥 <strong>${total}</strong> 部影片 · ✅ <strong>${u}</strong> 已收錄語錄 · ⬜ <strong>${total - u}</strong> 未收錄`);
     } else {
-      const showing = Math.min(state.shown, total);
-      resultsCount.innerHTML = `顯示 <strong>${showing.toLocaleString()}</strong> / <strong>${total.toLocaleString()}</strong> 則法語`
+      resultsCount.innerHTML = tr(`📜 <strong>${total.toLocaleString()}</strong> 則語錄`)
         + (state.year !== 'all' ? ` &nbsp;|&nbsp; 📅 <strong>${state.year}</strong>` : '')
         + (state.topic ? ` &nbsp;|&nbsp; 🏷️ <strong>${escapeHtml(fmtTopic(state.topic))}</strong>` : '');
     }
@@ -1418,29 +1424,29 @@
     }
 
     if (isTalks) {
-      cardsContainer.innerHTML = renderTalksByYear(filteredItems);
+      cardsContainer.innerHTML = tr(renderTalksByYear(filteredItems));
       loadMoreWrap.style.display = 'none';
     } else if (isVideos) {
       if (state.videoArrange === 'year') {
-        cardsContainer.innerHTML = renderVideosByYear(filteredItems);
+        cardsContainer.innerHTML = tr(renderVideosByYear(filteredItems));
         loadMoreWrap.style.display = 'none';
       } else {
         const slice = filteredItems.slice(0, state.shown);
-        cardsContainer.innerHTML = slice.map(v => `<div class="video-row-card">${renderVideoItemInner(v)}</div>`).join('');
+        cardsContainer.innerHTML = tr(slice.map(v => `<div class="video-row-card">${renderVideoItemInner(v)}</div>`).join(''));
         loadMoreWrap.style.display = state.shown < total ? 'block' : 'none';
-        if (state.shown < total) loadMoreBtn.textContent = `載入更多影片 · Load More（還有 ${total - state.shown} 部）`;
+        if (state.shown < total) loadMoreBtn.textContent = tr(`載入更多影片 · Load More（還有 ${total - state.shown} 部）`);
       }
     } else {
       const dateGroups = renderDateGroupedQuotes(filteredItems);
       const totalGroups = dateGroups.length;
       const showingGroups = Math.min(state.shown, totalGroups);
-      resultsCount.innerHTML = `按日期顯示 <strong>${showingGroups}</strong> / <strong>${totalGroups}</strong> 場（共 <strong>${total.toLocaleString()}</strong> 則法語）`
+      resultsCount.innerHTML = tr(`按日期顯示 <strong>${showingGroups}</strong> / <strong>${totalGroups}</strong> 場（共 <strong>${total.toLocaleString()}</strong> 則語錄）`)
         + (state.year !== 'all' ? ` &nbsp;|&nbsp; 📅 <strong>${state.year}</strong>` : '')
         + (state.topic ? ` &nbsp;|&nbsp; 🏷️ <strong>${escapeHtml(fmtTopic(state.topic))}</strong>` : '');
       const slice = dateGroups.slice(0, state.shown);
-      cardsContainer.innerHTML = slice.map(([tid, qs]) => renderDateGroupCard(tid, qs)).join('');
+      cardsContainer.innerHTML = tr(slice.map(([tid, qs]) => renderDateGroupCard(tid, qs)).join(''));
       loadMoreWrap.style.display = state.shown < totalGroups ? 'block' : 'none';
-      if (state.shown < totalGroups) loadMoreBtn.textContent = `載入更多日期 · Load More（還有 ${totalGroups - state.shown} 場）`;
+      if (state.shown < totalGroups) loadMoreBtn.textContent = tr(`載入更多日期 · Load More（還有 ${totalGroups - state.shown} 場）`);
     }
   }
 
@@ -1577,7 +1583,9 @@
     }).join('');
 
     const bottomBack = `<div class="modal-footer-back"><button class="modal-back-btn" data-close-talk-bottom="1">← 返回 · Back</button></div>`;
-    talkModalBody.innerHTML = vidsHtml + ptsHtml + bottomBack;
+    talkModalBody.innerHTML = tr(vidsHtml + ptsHtml + bottomBack);
+    talkModalTitle.textContent = tr(fmtTalkTitle(t));
+    talkModalMeta.textContent = tr(`📅 ${t.date || t.year} · ${qs.length} 則語錄 · ${t.videos.length} 部影片`);
     talkModal.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -1617,17 +1625,54 @@
   try { if (localStorage.getItem('dharma_theme') === 'dark') applyTheme(true); } catch(_) {}
   themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark'));
 
-  // Language Switcher
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.lang = btn.dataset.lang;
-      renderStats();
-      renderTopics();
-      render(false);
-    });
+  function applyScriptToStaticUi() {
+    document.documentElement.lang = state.script;
+    document.getElementById('siteTitle').textContent = tr('文殊精舍語錄庫 · Dharma Quote Library');
+    document.getElementById('siteSub').textContent = tr('馬來西亞檳城文殊精舍 2020–2026 佛法開示筆記與完整影片庫');
+    searchInput.placeholder = tr('搜尋語錄、開示或影片 (如 金剛經 / 大黑天 / Diamond Sutra)…');
+    document.querySelector('[data-view="talks"] span:first-child').textContent = tr('📚 年份開示 · Talks');
+    document.querySelector('[data-view="videos"] span:first-child').textContent = tr('🎥 影片庫 · Videos');
+    document.querySelector('[data-view="quotes"] span:first-child').textContent = tr('📜 語錄 · Quotes');
+    document.querySelector('#filterToggleBtn span:first-child').textContent = tr('🏷️ 主題篩選 · Topics');
+    document.getElementById('onlyVideoLabel').textContent = tr('▶ 僅顯示有 YouTube 影片 · With Video Only');
+    document.getElementById('topicsLabel').textContent = tr('🏷️ 熱門主題 · Popular Topics');
+    document.getElementById('closeVideoModal').textContent = tr('← 返回 · Back');
+    document.getElementById('closeTalkModal').textContent = tr('← 返回 · Back');
+    document.getElementById('modalExternalYt').textContent = tr('↗ 在 YouTube 觀看 · Open YouTube');
+    videoStatusPills.innerHTML = tr(`
+      <button class="pill${state.videoStatus === 'all' ? ' active' : ''}" data-vstatus="all">全部 · All (${ALL_VIDEOS.length})</button>
+      <button class="pill${state.videoStatus === 'used' ? ' active' : ''}" data-vstatus="used">✅ 已收錄語錄 · Used (${usedCount})</button>
+      <button class="pill${state.videoStatus === 'unused' ? ' active' : ''}" data-vstatus="unused">⬜ 未收錄 · Not Used (${unusedCount})</button>
+    `);
+    videoArrangePills.innerHTML = tr(`
+      <button class="pill${state.videoArrange === 'year' ? ' active' : ''}" data-varrange="year">📅 按年份分組 · By Year</button>
+      <button class="pill${state.videoArrange === 'date-desc' ? ' active' : ''}" data-varrange="date-desc">🗓️ 日期新→舊 · Newest</button>
+      <button class="pill${state.videoArrange === 'date-asc' ? ' active' : ''}" data-varrange="date-asc">🗓️ 日期舊→新 · Oldest</button>
+    `);
+    const largeOn = document.documentElement.getAttribute('data-large') === 'true';
+    largeTextBtn.textContent = tr(largeOn ? '🔍 標準字 · Normal' : '🔍 大字 · Large');
+    const darkOn = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = tr(darkOn ? '☀️ 日間' : '🌙 夜禪');
+    renderTopics();
+  }
+
+  // Script Switcher (繁體 / 简体)
+  function applyScript(sc) {
+    state.script = sc;
+    document.querySelectorAll('[data-script]').forEach(b => b.classList.toggle('active', b.dataset.script === sc));
+    try { localStorage.setItem('dharma_script', sc); } catch(_) {}
+    applyScriptToStaticUi();
+    render(false);
+  }
+  document.querySelectorAll('[data-script]').forEach(btn => {
+    btn.addEventListener('click', () => applyScript(btn.dataset.script));
   });
+  try {
+    const savedScript = localStorage.getItem('dharma_script');
+    if (savedScript === 'zh-Hans' || savedScript === 'zh-Hant') state.script = savedScript;
+  } catch(_) {}
+  document.querySelectorAll('[data-script]').forEach(b => b.classList.toggle('active', b.dataset.script === state.script));
+  applyScriptToStaticUi();
 
   // Search & View Tabs
   let searchTimer = null;
