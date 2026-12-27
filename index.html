@@ -168,7 +168,7 @@
   }
   .clear-btn.show { display: grid; }
 
-  /* Prominent, High-Contrast Main Navigation Tabs */
+  /* Prominent, Distinctly Color-Coded Main Navigation Tabs */
   .view-tabs {
     width: 100%;
     display: grid;
@@ -198,41 +198,77 @@
     box-shadow: var(--shadow-sm);
     letter-spacing: 0.01em;
   }
-  .view-tab:hover {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    transform: translateY(-1px);
-  }
+  .view-tab:hover { transform: translateY(-1px); }
   .view-tab .tab-count {
     font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 999px;
-    background: var(--bg-subtle);
-    color: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
-  .view-tab.active {
-    background: linear-gradient(135deg, #B5541E 0%, #D4882A 100%);
+
+  /* Tab 1: Quotes — Warm Saffron Gold */
+  .view-tab[data-view="quotes"] {
+    border-color: #D4842A;
+    background: #FFF6E8;
+    color: #8A430D;
+  }
+  .view-tab[data-view="quotes"] .tab-count { background: #F4DEC0; color: #7A3908; }
+  [data-theme="dark"] .view-tab[data-view="quotes"] {
+    border-color: #D98A36;
+    background: rgba(217, 138, 54, 0.16);
+    color: #FFCA80;
+  }
+  [data-theme="dark"] .view-tab[data-view="quotes"] .tab-count { background: rgba(255, 202, 128, 0.2); color: #FFE0B2; }
+  .view-tab[data-view="quotes"].active {
+    background: linear-gradient(135deg, #C45D16 0%, #E39524 100%);
     color: #FFFFFF;
-    border-color: #E5A94C;
-    box-shadow: 0 5px 16px rgba(181, 84, 30, 0.36);
-    transform: translateY(-1px);
+    border-color: #FFD27D;
+    box-shadow: 0 5px 18px rgba(212, 132, 42, 0.45);
   }
-  [data-theme="dark"] .view-tab.active {
-    background: linear-gradient(135deg, #D97932 0%, #E8A63E 100%);
-    color: #16100A;
-    border-color: #FFD07B;
-    box-shadow: 0 5px 18px rgba(232, 166, 62, 0.38);
+  .view-tab[data-view="quotes"].active .tab-count { background: rgba(255, 255, 255, 0.26); color: #FFFFFF; }
+
+  /* Tab 2: Talks — Jade Emerald Teal */
+  .view-tab[data-view="talks"] {
+    border-color: #218B74;
+    background: #EAF8F4;
+    color: #105C4C;
   }
-  .view-tab.active .tab-count {
-    background: rgba(255, 255, 255, 0.24);
+  .view-tab[data-view="talks"] .tab-count { background: #C7EBE1; color: #0D4D3F; }
+  [data-theme="dark"] .view-tab[data-view="talks"] {
+    border-color: #34B598;
+    background: rgba(52, 181, 152, 0.16);
+    color: #7CEAD0;
+  }
+  [data-theme="dark"] .view-tab[data-view="talks"] .tab-count { background: rgba(124, 234, 208, 0.2); color: #B8F5E6; }
+  .view-tab[data-view="talks"].active {
+    background: linear-gradient(135deg, #136F5C 0%, #26A68B 100%);
     color: #FFFFFF;
+    border-color: #7EE8D0;
+    box-shadow: 0 5px 18px rgba(33, 139, 116, 0.45);
   }
-  [data-theme="dark"] .view-tab.active .tab-count {
-    background: rgba(22, 16, 10, 0.2);
-    color: #16100A;
+  .view-tab[data-view="talks"].active .tab-count { background: rgba(255, 255, 255, 0.26); color: #FFFFFF; }
+
+  /* Tab 3: Videos — Vibrant Crimson Red */
+  .view-tab[data-view="videos"] {
+    border-color: #D13434;
+    background: #FDEEEE;
+    color: #991B1B;
   }
+  .view-tab[data-view="videos"] .tab-count { background: #F8D0D0; color: #8A1616; }
+  [data-theme="dark"] .view-tab[data-view="videos"] {
+    border-color: #F05454;
+    background: rgba(240, 84, 84, 0.16);
+    color: #FFA3A3;
+  }
+  [data-theme="dark"] .view-tab[data-view="videos"] .tab-count { background: rgba(255, 163, 163, 0.2); color: #FFD1D1; }
+  .view-tab[data-view="videos"].active {
+    background: linear-gradient(135deg, #B81D1D 0%, #E04338 100%);
+    color: #FFFFFF;
+    border-color: #FF9E9E;
+    box-shadow: 0 5px 18px rgba(209, 52, 52, 0.45);
+  }
+  .view-tab[data-view="videos"].active .tab-count { background: rgba(255, 255, 255, 0.26); color: #FFFFFF; }
 
   .filter-toggle-btn {
     background: var(--surface); color: var(--text);
@@ -397,6 +433,56 @@
   }
   .badge-used { background: var(--ok-soft); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); }
   .badge-unused { background: var(--bg-subtle); color: var(--text-muted); border: 1px solid var(--border); }
+
+  /* Date-Grouped Quotes Card */
+  .date-group-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .date-group-header {
+    background: var(--bg-subtle);
+    padding: 14px 18px;
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .date-group-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .date-group-title {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .date-group-item {
+    padding: 16px 20px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .date-group-item:last-child { border-bottom: none; }
+  .date-group-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .date-group-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
 
   /* Quote Cards */
   .cards-grid { display: flex; flex-direction: column; gap: 14px; }
@@ -647,17 +733,17 @@
 <div class="controls-wrap">
   <div class="controls">
     <div class="view-tabs" role="tablist">
-      <button class="view-tab active" data-view="quotes" role="tab">
-        <span>📜 法語 · Quotes</span>
-        <span class="tab-count" id="tabCountQuotes"></span>
-      </button>
-      <button class="view-tab" data-view="talks" role="tab">
+      <button class="view-tab active" data-view="talks" role="tab">
         <span>📚 年份開示 · Talks</span>
         <span class="tab-count" id="tabCountTalks"></span>
       </button>
       <button class="view-tab" data-view="videos" role="tab">
         <span>🎥 影片庫 · Videos</span>
         <span class="tab-count" id="tabCountVideos"></span>
+      </button>
+      <button class="view-tab" data-view="quotes" role="tab">
+        <span>📜 法語 · Quotes</span>
+        <span class="tab-count" id="tabCountQuotes"></span>
       </button>
     </div>
     <div class="search-row">
@@ -814,7 +900,7 @@
 
   const state = {
     lang: 'both',
-    view: 'quotes', // 'quotes' | 'talks' | 'videos'
+    view: 'talks', // default start with talks ('talks' | 'videos' | 'quotes')
     query: '',
     year: 'all',
     topic: '',
@@ -823,8 +909,8 @@
     videoArrange: 'year', // 'year' | 'date-desc' | 'date-asc'
     openTalkYears: new Set([2026]),
     openVideoYears: new Set([2026]),
-    pageSize: 25,
-    shown: 25,
+    pageSize: 10,
+    shown: 10,
     activeModalQuoteId: null,
     speakingId: null,
   };
@@ -1114,37 +1200,69 @@
     return `${btns}<a class="yt-ext" href="${talk.videos[0].url}" target="_blank" rel="noopener noreferrer">↗ YouTube</a>`;
   }
 
-  function renderQuoteCard(q) {
-    const t = TALK_MAP.get(q.talkId);
-    const isLong = q.text.length > 320 || (q.text.match(/\n/g) || []).length > 5;
-    const topicsHtml = t.topics.slice(0, 3).map(tp =>
+  function renderDateGroupedQuotes(quotes) {
+    // Group quotes by talkId (preserving chronological order of talks)
+    const groups = new Map();
+    for (const q of quotes) {
+      if (!groups.has(q.talkId)) groups.set(q.talkId, []);
+      groups.get(q.talkId).push(q);
+    }
+    // Sort groups by talk date desc
+    const sortedGroups = Array.from(groups.entries()).sort((a, b) => {
+      const ta = TALK_MAP.get(a[0]);
+      const tb = TALK_MAP.get(b[0]);
+      const da = (ta && (ta.date || `${ta.year}-00-00`)) || '';
+      const db = (tb && (tb.date || `${tb.year}-00-00`)) || '';
+      return db.localeCompare(da);
+    });
+    return sortedGroups;
+  }
+
+  function renderDateGroupCard(talkId, groupQuotes) {
+    const t = TALK_MAP.get(talkId);
+    const topicsHtml = t.topics.slice(0, 4).map(tp =>
       `<button class="mini-tag" data-topic="${escapeHtml(tp)}">${escapeHtml(fmtTopic(tp))}</button>`
     ).join('');
-    const cachedEn = TRANS_CACHE.get('q-' + q.id);
-    const isSpeaking = state.speakingId === ('q-' + q.id);
+
+    const itemsHtml = groupQuotes.map(q => {
+      const isLong = q.text.length > 360 || (q.text.match(/\n/g) || []).length > 6;
+      const cachedEn = TRANS_CACHE.get('q-' + q.id);
+      const isSpeaking = state.speakingId === ('q-' + q.id);
+      return `
+        <div class="date-group-item" data-qid="${q.id}">
+          <div class="date-group-item-head">
+            <div class="meta-left">
+              <span class="badge badge-speaker">#${q.pointNum} · ${escapeHtml(fmtSpeaker(q.speaker))}</span>
+            </div>
+          </div>
+          <div class="quote-body${isLong ? ' clamped' : ''}" id="qb-${q.id}">${highlightText(q.text, state.query)}</div>
+          ${isLong ? `<button class="expand-btn" data-expand="${q.id}">${state.lang === 'en' ? 'Read full quote ▾' : '展開全文 · Read more ▾'}</button>` : ''}
+          <div class="en-translation" id="en-${q.id}" style="display:${cachedEn ? 'block' : 'none'};">${cachedEn ? renderEnBox(cachedEn, q.text) : ''}</div>
+          <div class="date-group-item-actions">
+            <button class="action-btn compact speak-btn${isSpeaking ? ' speaking' : ''}" data-speak-quote="${q.id}">${isSpeaking ? '⏹ 停止朗讀 · Stop' : (state.lang === 'en' ? '🔊 Listen' : '🔊 朗讀 · Listen')}</button>
+            <button class="action-btn compact translate-btn${cachedEn ? ' active' : ''}" data-translate-quote="${q.id}">🌐 ${cachedEn ? '隱藏英文' : (state.lang === 'en' ? 'Translate EN' : '翻譯英文 · EN')}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
 
     return `
-      <article class="quote-card" data-qid="${q.id}">
-        <div class="card-meta">
-          <div class="meta-left">
-            <span class="badge badge-date">📅 ${t.date || t.year}</span>
-            <span class="badge badge-speaker">${escapeHtml(fmtSpeaker(q.speaker))}</span>
-            <span class="badge-serial">${escapeHtml(fmtTalkTitle(t))}</span>
+      <section class="date-group-card">
+        <div class="date-group-header">
+          <div class="date-group-top">
+            <div class="meta-left">
+              <span class="badge badge-date">📅 ${t.date || t.year}</span>
+              ${t.serial ? `<span class="badge-serial">(${escapeHtml(t.serial)})</span>` : ''}
+              <span class="badge badge-speaker">${groupQuotes.length} 則法語</span>
+            </div>
+            <button class="action-btn compact" data-open-talk="${t.id}">📖 完整開示 (${t.pointCount})</button>
           </div>
+          <div class="date-group-title">${highlightText(fmtTalkTitle(t), state.query)}</div>
+          ${topicsHtml ? `<div class="card-topics" style="margin-top:0;">${topicsHtml}</div>` : ''}
+          <div class="yt-group">${renderVideoButtons(t, groupQuotes[0].id)}</div>
         </div>
-        <div class="quote-body${isLong ? ' clamped' : ''}" id="qb-${q.id}">${highlightText(q.text, state.query)}</div>
-        ${isLong ? `<button class="expand-btn" data-expand="${q.id}">${state.lang === 'en' ? 'Read full quote ▾' : '展開全文 · Read more ▾'}</button>` : ''}
-        <div class="en-translation" id="en-${q.id}" style="display:${cachedEn ? 'block' : 'none'};">${cachedEn ? renderEnBox(cachedEn, q.text) : ''}</div>
-        ${topicsHtml ? `<div class="card-topics">${topicsHtml}</div>` : ''}
-        <div class="card-footer">
-          <div class="yt-group">${renderVideoButtons(t, q.id)}</div>
-          <div class="card-actions">
-            <button class="action-btn speak-btn${isSpeaking ? ' speaking' : ''}" data-speak-quote="${q.id}">${isSpeaking ? '⏹ 停止朗讀 · Stop' : (state.lang === 'en' ? '🔊 Listen' : '🔊 朗讀 · Listen')}</button>
-            <button class="action-btn translate-btn${cachedEn ? ' active' : ''}" data-translate-quote="${q.id}">🌐 ${cachedEn ? '隱藏英文' : (state.lang === 'en' ? 'Translate EN' : '翻譯英文 · EN')}</button>
-            <button class="action-btn" data-open-talk="${t.id}">📖 ${state.lang === 'en' ? `Full Talk (${t.pointCount})` : `完整開示 (${t.pointCount})`}</button>
-          </div>
-        </div>
-      </article>
+        <div>${itemsHtml}</div>
+      </section>
     `;
   }
 
@@ -1313,10 +1431,16 @@
         if (state.shown < total) loadMoreBtn.textContent = `載入更多影片 · Load More（還有 ${total - state.shown} 部）`;
       }
     } else {
-      const slice = filteredItems.slice(0, state.shown);
-      cardsContainer.innerHTML = slice.map(renderQuoteCard).join('');
-      loadMoreWrap.style.display = state.shown < total ? 'block' : 'none';
-      if (state.shown < total) loadMoreBtn.textContent = `載入更多法語 · Load More（還有 ${(total - state.shown).toLocaleString()} 則）`;
+      const dateGroups = renderDateGroupedQuotes(filteredItems);
+      const totalGroups = dateGroups.length;
+      const showingGroups = Math.min(state.shown, totalGroups);
+      resultsCount.innerHTML = `按日期顯示 <strong>${showingGroups}</strong> / <strong>${totalGroups}</strong> 場（共 <strong>${total.toLocaleString()}</strong> 則法語）`
+        + (state.year !== 'all' ? ` &nbsp;|&nbsp; 📅 <strong>${state.year}</strong>` : '')
+        + (state.topic ? ` &nbsp;|&nbsp; 🏷️ <strong>${escapeHtml(fmtTopic(state.topic))}</strong>` : '');
+      const slice = dateGroups.slice(0, state.shown);
+      cardsContainer.innerHTML = slice.map(([tid, qs]) => renderDateGroupCard(tid, qs)).join('');
+      loadMoreWrap.style.display = state.shown < totalGroups ? 'block' : 'none';
+      if (state.shown < totalGroups) loadMoreBtn.textContent = `載入更多日期 · Load More（還有 ${totalGroups - state.shown} 場）`;
     }
   }
 
