@@ -194,7 +194,28 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .brand .sub { color: var(--text-muted); font-size: 0.9rem; margin-top: 2px; }
 
-  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .top-actions {
+    display: flex; align-items: center; gap: 7px;
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .top-actions::-webkit-scrollbar { display: none; }
+  .top-actions > * { flex-shrink: 0; }
+  .font-stepper {
+    display: inline-flex; align-items: center;
+    background: var(--bg-subtle); border: 1.5px solid var(--border-strong);
+    border-radius: 999px; padding: 2px;
+  }
+  .font-step-btn {
+    border: none; background: transparent; color: var(--text);
+    width: 34px; height: 34px; border-radius: 50%;
+    font-weight: 700; cursor: pointer;
+    display: grid; place-items: center; font-family: var(--font-serif);
+    transition: background 0.15s, color 0.15s;
+  }
+  .font-step-btn.small-a { font-size: 0.82rem; font-weight: 600; }
+  .font-step-btn.big-a { font-size: 1.28rem; font-weight: 800; }
+  .font-step-btn:hover { background: var(--surface); color: var(--accent); }
   .icon-btn {
     background: var(--surface); color: var(--text);
     border: 1.5px solid var(--border-strong); border-radius: 999px;
@@ -233,8 +254,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     padding: 10px 20px;
   }
   .controls { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-  .search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .search-box { flex: 1 1 240px; position: relative; }
+  .search-row { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; width: 100%; }
+  .search-box { flex: 1 1 0; min-width: 0; position: relative; }
   .search-box input {
     width: 100%; padding: 11px 40px 11px 42px; min-height: 46px;
     border-radius: 999px; border: 1.5px solid var(--border-strong);
@@ -743,15 +764,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .brand h1 { font-size: 1.26rem; }
     .brand .sub { font-size: 0.84rem; }
     .topbar { flex-direction: column; align-items: stretch; gap: 10px; }
-    .top-actions { gap: 6px; }
-    .top-actions .icon-btn { padding: 7px 12px; min-height: 40px; font-size: 0.88rem; }
-    .lang-btn { padding: 5px 10px; font-size: 0.84rem; }
+    .top-actions { width: 100%; gap: 5px; }
+    .top-actions .icon-btn { padding: 6px 10px; min-height: 36px; font-size: 0.84rem; }
+    .lang-btn { padding: 4px 8px; min-height: 32px; font-size: 0.8rem; }
+    .font-step-btn { width: 30px; height: 30px; }
+    .font-step-btn.small-a { font-size: 0.78rem; }
+    .font-step-btn.big-a { font-size: 1.18rem; }
     .stats-row { margin-top: 10px; gap: 6px 12px; font-size: 0.85rem; }
 
     .controls-wrap { padding: 8px 12px; }
     .controls { gap: 8px; }
-    .search-box { flex: 1 1 100%; }
-    .search-box input { font-size: 16px; min-height: 44px; padding: 10px 38px 10px 38px; }
+    .search-row { flex-wrap: nowrap; gap: 6px; }
+    .search-box { flex: 1 1 0; min-width: 0; }
+    .search-box input { font-size: 16px; min-height: 44px; padding: 9px 34px 9px 34px; }
     .view-tabs { gap: 7px; }
     .view-tab {
       flex-direction: column;
@@ -763,7 +788,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       border-radius: 12px;
     }
     .view-tab .tab-count { font-size: 0.74rem; padding: 1px 7px; }
-    .filter-toggle-btn { width: auto; flex-shrink: 0; padding: 8px 14px; font-size: 0.88rem; }
+    .filter-toggle-btn { flex: 0 0 auto; white-space: nowrap; padding: 8px 11px; min-height: 44px; font-size: 0.84rem; }
 
     .year-pills { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
     .year-pills::-webkit-scrollbar { display: none; }
@@ -805,7 +830,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button class="lang-btn" data-script="zh-Hans">简体</button>
         </div>
         <button class="icon-btn primary" id="randomBtn" title="隨緣閱讀一則語錄">🪷 随缘</button>
-        <button class="icon-btn" id="largeTextBtn" title="切換大字模式 / Toggle Large Text">🔍 大字 · Large</button>
+        <div class="font-stepper" role="group" aria-label="Adjust font size">
+          <button class="font-step-btn small-a" id="fontMinusBtn" title="縮小全部字體 / Smaller Font">A</button>
+          <button class="font-step-btn big-a" id="fontPlusBtn" title="放大全部字體 / Larger Font">A</button>
+        </div>
         <button class="icon-btn" id="themeBtn" title="切換日夜間模式 / Toggle Theme">🌙 夜禪</button>
       </div>
     </div>
@@ -1688,16 +1716,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     filterArrow.textContent = isOpen ? '▴' : '▾';
   });
 
-  // Large Text Toggle
-  const largeTextBtn = document.getElementById('largeTextBtn');
-  function applyLargeText(on) {
-    document.documentElement.setAttribute('data-large', on ? 'true' : 'false');
-    largeTextBtn.classList.toggle('active', on);
-    largeTextBtn.textContent = on ? '🔍 標準字 · Normal' : '🔍 大字 · Large';
-    try { localStorage.setItem('dharma_large_text', on ? '1' : '0'); } catch(_) {}
+  // Global Root Font Size Stepper (- / + scales ALL fonts across Talks, Videos & Quotes)
+  let rootFontPx = 16;
+  function applyRootFont(px, announce) {
+    rootFontPx = Math.max(13, Math.min(24, px));
+    document.documentElement.style.fontSize = rootFontPx + 'px';
+    try { localStorage.setItem('dharma_root_px', String(rootFontPx)); } catch(_) {}
+    if (announce) showToast(tr(`字體大小：${rootFontPx}px`));
   }
-  try { if (localStorage.getItem('dharma_large_text') === '1') applyLargeText(true); } catch(_) {}
-  largeTextBtn.addEventListener('click', () => applyLargeText(document.documentElement.getAttribute('data-large') !== 'true'));
+  try {
+    const savedPx = parseInt(localStorage.getItem('dharma_root_px'), 10);
+    if (savedPx >= 13 && savedPx <= 24) applyRootFont(savedPx, false);
+  } catch(_) {}
+  document.getElementById('fontMinusBtn').addEventListener('click', () => applyRootFont(rootFontPx - 1, true));
+  document.getElementById('fontPlusBtn').addEventListener('click', () => applyRootFont(rootFontPx + 1, true));
 
   // Theme Toggle
   const themeBtn = document.getElementById('themeBtn');
@@ -1733,8 +1765,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="pill${state.videoArrange === 'date-desc' ? ' active' : ''}" data-varrange="date-desc">🗓️ 日期新→舊 · Newest</button>
       <button class="pill${state.videoArrange === 'date-asc' ? ' active' : ''}" data-varrange="date-asc">🗓️ 日期舊→新 · Oldest</button>
     `);
-    const largeOn = document.documentElement.getAttribute('data-large') === 'true';
-    largeTextBtn.textContent = tr(largeOn ? '🔍 標準字 · Normal' : '🔍 大字 · Large');
     const darkOn = document.documentElement.getAttribute('data-theme') === 'dark';
     themeBtn.textContent = tr(darkOn ? '☀️ 日間' : '🌙 夜禪');
     renderTopics();
